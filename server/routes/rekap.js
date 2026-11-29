@@ -141,7 +141,7 @@ router.get('/kelas/:id', requireRole('dosen', 'admin'), async (req, res) => {
 const STATUS = ['hadir', 'izin', 'sakit', 'alpa'];
 const TAB = ['sesi', 'kelas', 'periode'];
 const tglValid = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
-const bagi = (n, slot) => (slot > 0 ? Math.round((n / slot) * 1000) / 10 : null);
+const bagi = (n, slot) => (slot > 0 ? Math.round((n / slot) * 100) : null);
 const kosong = () => ({ hadir: 0, izin: 0, sakit: 0, alpa: 0 });
 
 router.get('/laporan', requireRole('dosen'), async (req, res) => {

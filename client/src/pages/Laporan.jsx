@@ -94,7 +94,7 @@ export default function Laporan() {
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <Link to="/rekap" className="btn-ghost btn-sm">← Rekap Kehadiran</Link>
           {TABS.map(([k, label]) => (
-            <button key={k} className={tab === k ? 'btn-primary btn-sm' : 'btn-ghost btn-sm !rounded-full'} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}</button>
+            <button key={k} className={tab === k ? 'btn-primary btn-sm' : 'btn-ghost btn-sm'} aria-pressed={tab === k} onClick={() => setTab(k)}>{label}</button>
           ))}
         </div>
 
@@ -142,16 +142,17 @@ export default function Laporan() {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[720px] text-left text-sm print:min-w-0">
+                        <caption className="sr-only">Laporan presensi {labelTab.toLowerCase()} {res.kelas.nama_mk} kelas {res.kelas.nama_kelas}</caption>
                         <thead>
-                          <tr className="bg-soft text-xs font-semibold text-primary">
-                            {KOLOM[tab].map(([h]) => <th key={h} className="px-5 py-[13px]">{h.toUpperCase()}</th>)}
-                            {['HADIR', 'IZIN', 'SAKIT', 'ALPA'].map((h) => <th key={h} className="px-3 py-[13px]">{h}</th>)}
-                            <th className="w-[240px] px-5 py-[13px]">PERSENTASE</th>
+                          <tr className="bg-soft text-xs font-semibold tracking-[0.5px] text-primary">
+                            {KOLOM[tab].map(([h]) => <th key={h} scope="col" className="px-5 py-[13px]">{h.toUpperCase()}</th>)}
+                            {['HADIR', 'IZIN', 'SAKIT', 'ALPA'].map((h) => <th key={h} scope="col" className="px-3 py-[13px]">{h}</th>)}
+                            <th scope="col" className="w-[240px] px-5 py-[13px]">PERSENTASE</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-line">
+                        <tbody>
                           {res.rows.map((r) => (
-                            <tr key={r.id ?? r.periode}>
+                            <tr key={r.id ?? r.periode} className="odd:bg-white even:bg-[#f8faff]">
                               {KOLOM[tab].map(([h, f], i) => (
                                 <td key={h} className={`px-5 py-3 ${i === 0 ? 'font-semibold' : ''}`}>
                                   {tab === 'kelas' ? <div className="flex items-center gap-2.5"><Avatar nama={r.nama} id={r.id} /><div><p className="font-semibold">{r.nama}</p>{r.nim_nip && <p className="text-xs font-normal text-muted">{r.nim_nip}</p>}</div></div> : f(r)}
