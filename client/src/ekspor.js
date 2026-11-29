@@ -17,17 +17,14 @@ function unduh(blob, nama) {
 // kepala: array judul kolom. baris: array of array (angka tetap angka).
 export function unduhCsv(nama, kepala, baris) {
   const sel = (v) => `"${String(aman(v ?? '')).replace(/"/g, '""')}"`;
-  // Excel/WPS lokal memakai titik koma, jadi baris sep=, menentukan pemisah secara eksplisit.
-  const csv = '\uFEFFsep=,\r\n' + [kepala, ...baris].map((r) => r.map(sel).join(',')).join('\r\n');
+  const csv = '﻿' + [kepala, ...baris].map((r) => r.map(sel).join(',')).join('\r\n');
   unduh(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${nama}.csv`);
 }
 
 // Library xlsx baru diunduh browser saat tombol Excel ditekan.
 export async function unduhXlsx(nama, namaSheet, kepala, baris) {
   const XLSX = await import('xlsx');
-  const data = [kepala, ...baris.map((r) => r.map((v) => (typeof v === 'number' ? v : aman(v ?? ''))))];
-  const ws = XLSX.utils.aoa_to_sheet(data);
-  ws['!cols'] = kepala.map((_, i) => ({ wch: Math.min(255, data.reduce((n, r) => Math.max(n, String(r[i] ?? '').length), 0) + 2) }));
+  const ws = XLSX.utils.aoa_to_sheet([kepala, ...baris.map((r) => r.map((v) => (typeof v === 'number' ? v : aman(v ?? ''))))]);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, namaSheet.slice(0, 31).replace(/[\\/?*[\]:]/g, ' '));
   XLSX.writeFile(wb, `${nama}.xlsx`);
