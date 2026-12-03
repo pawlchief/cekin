@@ -82,13 +82,6 @@ npm run db:init             # membuat atau memperbarui tabel (aman diulang)
 npm run dev                 # API dan React
 ```
 
-| Layanan | Alamat |
-|---|---|
-| Aplikasi (Docker) | http://localhost:8080 |
-| React (mode dev) | http://localhost:5174 |
-| API (mode dev) | http://localhost:3001 |
-| MySQL | 127.0.0.1:3308 |
-
 Setiap `git pull` yang menambah tabel baru perlu diikuti `npm run db:init`. Di mode Docker cukup `docker compose up -d --build`.
 
 ## Peran dan hak akses
