@@ -1,7 +1,5 @@
 # Cekin: Sistem Presensi Perkuliahan
 
-> Presensi kampus, tanpa ribet.
-
 Aplikasi web untuk mencatat dan merekap kehadiran mahasiswa. Dikerjakan **Kelompok A5** sebagai tugas besar mata kuliah Pengembangan Aplikasi Web. Desain mengikuti Figma "Sistem Presensi Perkuliahan - Kelompok A5".
 
 ## Fitur
@@ -55,8 +53,6 @@ docker compose up -d --build
 docker compose ps           # app dan db harus running, app "healthy"
 ```
 
-Buka **http://localhost:8080**. Log aplikasi: `docker compose logs -f app`.
-
 Variabel penting di `.env`:
 
 | Variabel | Isi |
@@ -67,7 +63,6 @@ Variabel penting di `.env`:
 | `SMTP_*`, `MAIL_FROM` | Opsional. Kosong = kode OTP tampil di log server |
 | `COOKIE_SECURE`, `TRUST_PROXY` | `true` bila sudah HTTPS di belakang Caddy/Nginx |
 
-Jangan pernah meng-commit file `.env`.
 
 **Admin pertama:** `npm run db:init` (dijalankan otomatis saat container app menyala) membuat admin dari `ADMIN_*` bila belum ada admin. Masuk dengan username yang diisi di `ADMIN_USERNAME`. Kalau admin belum terbuat, angkat satu akun terdaftar lewat SQL:
 
@@ -86,8 +81,6 @@ npm install
 npm run db:init             # membuat atau memperbarui tabel (aman diulang)
 npm run dev                 # API dan React
 ```
-
-Buka **http://localhost:5174**.
 
 | Layanan | Alamat |
 |---|---|
@@ -134,27 +127,16 @@ cekin/
 └── README.md
 ```
 
-## Dokumentasi
 
-- [Panduan deployment: Docker, VPS, domain, HTTPS](docs/deployment.md)
-- [Skenario pengujian](docs/testing.md)
-
-## Cara kerja tim
-
-- Satu branch per issue (`feat/<nomor>-<nama>`), commit dan Pull Request menyebut nomor issue (`Closes #11`)
-- Branch `main` dilindungi: perubahan lewat Pull Request dan review
-- Sebelum mulai bekerja: `git pull origin main`
-
-## Tim Kelompok A5
+## Kelompok A5
 
 | Nama | NIM |
 |---|---|
-| Erlita | [ISI NIM] |
-| Adi Satria Permana | [ISI NIM] |
-| Faiz | [ISI NIM] |
-| Adi Karunia | [ISI NIM] |
-| Alya | [ISI NIM] |
-| [ISI nama anggota lain] | [ISI NIM] |
+| Adi Satria Permana | 1247050074 |
+| Adi Karunia | 1247050127 |
+| Erlita Amelia | 1247050088 |
+| Faiz Muhammad Ilham Hariry | 1247050032 |
+| Alya Khansa Dzafira| 1247050105 |
 
 ---
 
