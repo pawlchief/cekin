@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
@@ -639,6 +640,9 @@ export default function MataKuliah() {
 
                       {isDosen && (
                         <>
+                          <Link to={`/kelas/${kls.id}/sesi`} className="btn-ghost btn-sm text-xs">
+                            Sesi presensi
+                          </Link>
                           <button
                             type="button"
                             className="btn-ghost btn-sm text-xs"

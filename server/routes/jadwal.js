@@ -65,8 +65,14 @@ async function cariBentrok({ hari, ruang, jam_mulai, jam_selesai }, dosenId, aba
 // GET /api/jadwal/saya -> jadwal mingguan milik sendiri (#21, #22)
 router.get('/saya', async (req, res) => {
   if (req.user.role === 'mahasiswa') {
-    // TODO #22: isi setelah tabel peserta kelas (#23) ada
-    return res.json({ data: [] });
+    const rows = await q(
+      `${SELECT_JADWAL}
+       JOIN kelas_mahasiswa km ON km.kelas_id = j.kelas_id
+       WHERE km.mahasiswa_id = ?
+       ORDER BY j.hari, j.jam_mulai`,
+      [req.user.id]
+    );
+    return res.json({ data: rows.map(rapikan) });
   }
   const dosen = req.user.role === 'dosen';
   const rows = await q(
@@ -122,7 +128,7 @@ router.post('/', requireRole('dosen'), async (req, res) => {
       return res.status(400).json({ error: 'Kelas ini sudah punya jadwal.' });
     }
     throw err;
-  };
+  }
   const created = await one(`${SELECT_JADWAL} WHERE j.id = ?`, [result.insertId]);
   res.status(201).json({ message: 'Jadwal berhasil ditambahkan.', data: rapikan(created) });
 });

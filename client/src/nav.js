@@ -1,7 +1,3 @@
-// Menu sidebar per role. Anggota lain tinggal menambah item modulnya di sini
-// (icon: grid, users, book, cal, user — lihat components/Icon.jsx).
-// Profil sudah ada di kartu pengguna sidebar.
-
 export const NAV = {
   admin: [
     { to: '/', label: 'Dashboard', icon: 'grid', end: true },
@@ -12,11 +8,12 @@ export const NAV = {
   dosen: [
     { to: '/', label: 'Dashboard', icon: 'grid', end: true },
     { to: '/mata-kuliah', label: 'Mata Kuliah', icon: 'book' },
+    { to: '/kelas-saya', label: 'Kelas Saya', icon: 'book' },
     { to: '/jadwal', label: 'Jadwal', icon: 'cal' },
     { to: '/rekap', label: 'Rekap & Laporan', icon: 'trend' }
   ],
 
-    mahasiswa: [
+  mahasiswa: [
     { to: '/', label: 'Dashboard', icon: 'grid', end: true },
     { to: '/kelas-saya', label: 'Kelas Saya', icon: 'book' },
     { to: '/jadwal', label: 'Jadwal', icon: 'cal' },

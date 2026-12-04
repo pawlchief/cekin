@@ -1,4 +1,3 @@
-
 const path = require('path');
 const fs = require('fs');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
@@ -102,6 +101,9 @@ api.use('/rekap', require('./routes/rekap'));
 
 // Modul Jadwal Perkuliahan
 api.use('/jadwal', require('./routes/jadwal'));
+
+// Modul Pengisian Kehadiran
+api.use('/presensi', require('./routes/presensi'));
 
 api.use((req, res) =>
   res.status(404).json({ error: 'Endpoint tidak ditemukan.' })

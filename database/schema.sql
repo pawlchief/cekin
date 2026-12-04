@@ -1,4 +1,3 @@
-
 -- Cekin: skema database MySQL 8
 SET NAMES utf8mb4;
 
@@ -107,6 +106,9 @@ CREATE TABLE IF NOT EXISTS sesi_pertemuan (
   pertemuan_ke SMALLINT UNSIGNED NOT NULL,
   tanggal DATE NOT NULL,
   topik VARCHAR(150) NULL,
+  jam_mulai TIME NULL COMMENT 'kosong = ikut jam jadwal kelas',
+  jam_selesai TIME NULL COMMENT 'kosong = ikut jam jadwal kelas',
+  mode ENUM('auto','buka','tutup') NOT NULL DEFAULT 'auto' COMMENT 'auto = ikut jam; buka/tutup = diatur dosen',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_sesi_kelas_ke (kelas_id, pertemuan_ke),
   CONSTRAINT fk_sesi_kelas FOREIGN KEY (kelas_id)
@@ -119,13 +121,18 @@ CREATE TABLE IF NOT EXISTS presensi (
   sesi_id INT UNSIGNED NOT NULL,
   mahasiswa_id INT UNSIGNED NOT NULL,
   status ENUM('hadir','izin','sakit','alpa') NOT NULL DEFAULT 'hadir',
+  dikoreksi_oleh INT UNSIGNED NULL COMMENT 'dosen yang mengoreksi',
+  dikoreksi_at DATETIME NULL,
+  alasan_koreksi VARCHAR(200) NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_presensi (sesi_id, mahasiswa_id),
   KEY idx_presensi_mhs (mahasiswa_id),
   CONSTRAINT fk_presensi_sesi FOREIGN KEY (sesi_id)
     REFERENCES sesi_pertemuan(id) ON DELETE CASCADE,
   CONSTRAINT fk_presensi_mhs FOREIGN KEY (mahasiswa_id)
-    REFERENCES users(id) ON DELETE CASCADE
+    REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_presensi_koreksi FOREIGN KEY (dikoreksi_oleh)
+    REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==========================================

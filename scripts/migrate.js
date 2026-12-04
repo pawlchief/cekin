@@ -1,4 +1,3 @@
-
 // Menjalankan database/schema.sql. Aman dijalankan berulang.
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const fs = require('fs');
@@ -102,6 +101,46 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         console.log('Indeks UNIQUE jadwal.kelas_id ditambahkan.');
       }
     }
+
+    // Upgrade sesi_pertemuan dan presensi untuk modul Pengisian Kehadiran (#34).
+    const tambahKolom = async (tabel, kolom) => {
+      const [cols] = await conn.query(
+        'SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+        [tabel]
+      );
+      const have = new Set(cols.map((c) => c.COLUMN_NAME));
+
+      for (const [nama, def] of Object.entries(kolom)) {
+        if (!have.has(nama)) {
+          await conn.query(`ALTER TABLE ${tabel} ADD COLUMN ${nama} ${def}`);
+          console.log(`Kolom ${tabel}.${nama} ditambahkan.`);
+        }
+      }
+    };
+
+    await tambahKolom('sesi_pertemuan', {
+      jam_mulai: 'TIME NULL',
+      jam_selesai: 'TIME NULL',
+      mode: "ENUM('auto','buka','tutup') NOT NULL DEFAULT 'auto'"
+    });
+
+    await tambahKolom('presensi', {
+      dikoreksi_oleh: 'INT UNSIGNED NULL',
+      dikoreksi_at: 'DATETIME NULL',
+      alasan_koreksi: 'VARCHAR(200) NULL'
+    });
+
+    const [fkKoreksi] = await conn.query(
+      "SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'presensi' AND CONSTRAINT_NAME = 'fk_presensi_koreksi' LIMIT 1"
+    );
+
+    if (!fkKoreksi.length) {
+      await conn.query(
+        'ALTER TABLE presensi ADD CONSTRAINT fk_presensi_koreksi FOREIGN KEY (dikoreksi_oleh) REFERENCES users(id) ON DELETE SET NULL'
+      );
+      console.log('Foreign key presensi.dikoreksi_oleh ditambahkan.');
+    }
+
     const [[{ jumlahAdmin }]] = await conn.query("SELECT COUNT(*) AS jumlahAdmin FROM users WHERE role = 'admin'");
     if (Number(jumlahAdmin) === 0) {
       const { ADMIN_NAMA = 'Admin Cekin', ADMIN_EMAIL, ADMIN_USERNAME = 'admin', ADMIN_PASSWORD } = process.env;
