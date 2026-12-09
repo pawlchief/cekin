@@ -18,6 +18,56 @@ function hariTanggal(t) {
   return `${HARI[new Date(y, mo - 1, d).getDay()]}, ${d} ${BULAN[mo - 1]} ${y}`;
 }
 
+const DAFTAR_JAM = Array.from({ length: 24 }, (_, i) => pad(i));
+const DAFTAR_MENIT = Array.from({ length: 60 }, (_, i) => pad(i));
+
+function InputJam24({ id, value, onChange }) {
+  const [jam = '', menit = ''] = (value || '').split(':');
+
+  function ubahJam(j) {
+    if (!j) return onChange('');
+    onChange(`${j}:${menit || '00'}`);
+  }
+
+  function ubahMenit(m) {
+    if (!m && !jam) return onChange('');
+    onChange(`${jam || '07'}:${m || '00'}`);
+  }
+
+  return (
+    <div className="flex items-center gap-1">
+      <select
+        id={id}
+        aria-label="Jam"
+        className="input !px-2 text-center"
+        value={jam}
+        onChange={(e) => ubahJam(e.target.value)}
+      >
+        <option value="">--</option>
+        {DAFTAR_JAM.map((j) => (
+          <option key={j} value={j}>
+            {j}
+          </option>
+        ))}
+      </select>
+      <span className="font-semibold text-muted">:</span>
+      <select
+        aria-label="Menit"
+        className="input !px-2 text-center"
+        value={menit}
+        onChange={(e) => ubahMenit(e.target.value)}
+      >
+        <option value="">--</option>
+        {DAFTAR_MENIT.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 const KOSONG = { pertemuan_ke: '', tanggal: '', jam_mulai: '', jam_selesai: '', topik: '' };
 
 // Layar Figma "Dosen - Buat Sesi". Dipakai juga untuk mengubah sesi (rute .../sesi/:sesiId/ubah).
@@ -111,10 +161,18 @@ export default function SesiForm() {
               <input id="sesi-tanggal" className="input" type="date" required value={form.tanggal} onChange={set('tanggal')} />
             </Field>
             <Field label="Waktu buka" id="sesi-buka">
-              <input id="sesi-buka" className="input" type="time" value={form.jam_mulai} onChange={set('jam_mulai')} />
+              <InputJam24
+                id="sesi-buka"
+                value={form.jam_mulai}
+                onChange={(val) => setForm({ ...form, jam_mulai: val })}
+              />
             </Field>
             <Field label="Waktu tutup" id="sesi-tutup">
-              <input id="sesi-tutup" className="input" type="time" value={form.jam_selesai} onChange={set('jam_selesai')} />
+              <InputJam24
+                id="sesi-tutup"
+                value={form.jam_selesai}
+                onChange={(val) => setForm({ ...form, jam_selesai: val })}
+              />
             </Field>
           </div>
           <p className="-mt-2 text-xs text-muted">Kosongkan waktu buka dan tutup untuk mengikuti jadwal kelas.</p>

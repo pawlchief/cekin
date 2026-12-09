@@ -5,6 +5,7 @@ import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
 import { Alert, Avatar, Deco, PageHead } from '../components/ui.jsx';
 import { namaFile, unduhCsv } from '../ekspor.js';
+import { tahunAjaranSekarang } from '../kelasUtil.js';
 
 export const pct = (n) => (n == null ? '–' : `${String(n).replace('.', ',')}%`);
 const aman = (n, batas) => n != null && n >= batas;
@@ -133,8 +134,9 @@ function StatKartu({ label, value, note, icon, tint, color }) {
 const namaKelas = (k) => `${k.nama_mk} · Kelas ${k.nama_kelas}`;
 
 function RekapDosen() {
+  const aktif = useMemo(() => tahunAjaranSekarang(), []);
   const [daftar, setDaftar] = useState(null);
-  const [semester, setSemester] = useState('');
+  const [semester, setSemester] = useState(aktif);
   const [kelasId, setKelasId] = useState(null);
   const [detail, setDetail] = useState(null);
   const [cari, setCari] = useState('');
@@ -143,9 +145,14 @@ function RekapDosen() {
   useEffect(() => {
     api.get('/rekap/kelas').then((r) => {
       setDaftar(r);
-      if (r.data[0]) { setSemester(r.data[0].tahun_ajaran || ''); setKelasId(r.data[0].id); }
+      if (r.data.length > 0) {
+        const kelasAktif = r.data.find((k) => (k.tahun_ajaran || '') === aktif);
+        const awal = kelasAktif || r.data[0];
+        setSemester(awal.tahun_ajaran || '');
+        setKelasId(awal.id);
+      }
     }).catch((e) => setError(e.message));
-  }, []);
+  }, [aktif]);
 
   useEffect(() => {
     if (!kelasId) return;
@@ -153,13 +160,17 @@ function RekapDosen() {
     api.get(`/rekap/kelas/${kelasId}`).then(setDetail).catch((e) => setError(e.message));
   }, [kelasId]);
 
-  const semesterList = useMemo(() => [...new Set((daftar?.data || []).map((k) => k.tahun_ajaran || ''))], [daftar]);
+  const semesterList = useMemo(
+    () => [...new Set([aktif, ...(daftar?.data || []).map((k) => k.tahun_ajaran || '')])],
+    [aktif, daftar]
+  );
   const kelasList = (daftar?.data || []).filter((k) => (k.tahun_ajaran || '') === semester);
 
   function pilihSemester(s) {
     setSemester(s);
     const first = daftar.data.find((k) => (k.tahun_ajaran || '') === s);
     setKelasId(first ? first.id : null);
+    if (!first) setDetail(null);
   }
 
   const batas = daftar?.batas ?? 75;
@@ -184,6 +195,7 @@ function RekapDosen() {
               <input className="input !pl-10" placeholder="Cari mahasiswa..." value={cari} onChange={(e) => setCari(e.target.value)} />
             </label>
             <select className="input !w-auto min-w-[190px]" aria-label="Kelas" value={kelasId ?? ''} onChange={(e) => setKelasId(Number(e.target.value))}>
+              {kelasList.length === 0 && <option value="">Tidak ada kelas di semester ini</option>}
               {kelasList.map((k) => <option key={k.id} value={k.id}>{k.nama_mk} · Kelas {k.nama_kelas}</option>)}
             </select>
             <select className="input !w-auto min-w-[150px]" aria-label="Semester" value={semester} onChange={(e) => pilihSemester(e.target.value)}>
@@ -195,7 +207,8 @@ function RekapDosen() {
             <Link to="/rekap/laporan" className="btn-ghost h-11">Laporan Presensi</Link>
           </div>
 
-          {!detail && !error && <p className="text-sm text-muted">Memuat...</p>}
+          {!kelasId && <Empty>Tidak ada kelas pada semester {semester || 'ini'}.</Empty>}
+          {kelasId && !detail && !error && <p className="text-sm text-muted">Memuat...</p>}
           {detail && (
             <>
               <div className="grid gap-[18px] md:grid-cols-3">

@@ -29,6 +29,58 @@ const TITIK = [
   'bg-[#0284c7]'
 ];
 
+const DAFTAR_JAM = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+const DAFTAR_MENIT = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+
+function InputJam24({ id, value, onChange, required }) {
+  const [jam = '', menit = ''] = (value || '').split(':');
+
+  function ubahJam(j) {
+    if (!j) return onChange('');
+    onChange(`${j}:${menit || '00'}`);
+  }
+
+  function ubahMenit(m) {
+    if (!m && !jam) return onChange('');
+    onChange(`${jam || '07'}:${m || '00'}`);
+  }
+
+  return (
+    <div className="flex items-center gap-1">
+      <select
+        id={id}
+        aria-label="Jam"
+        className="input !px-2 text-center"
+        required={required}
+        value={jam}
+        onChange={(e) => ubahJam(e.target.value)}
+      >
+        <option value="">--</option>
+        {DAFTAR_JAM.map((j) => (
+          <option key={j} value={j}>
+            {j}
+          </option>
+        ))}
+      </select>
+      <span className="font-semibold text-muted">:</span>
+      <select
+        aria-label="Menit"
+        className="input !px-2 text-center"
+        required={required}
+        value={menit}
+        onChange={(e) => ubahMenit(e.target.value)}
+      >
+        <option value="">--</option>
+        {DAFTAR_MENIT.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 const EMPTY = { id: null, kelas_id: '', hari: 'senin', ruang: '', jam_mulai: '', jam_selesai: '' };
 
 export default function Jadwal() {
@@ -288,23 +340,19 @@ export default function Jadwal() {
 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Mulai" id="jd-mulai">
-              <input
+              <InputJam24
                 id="jd-mulai"
-                type="time"
-                className="input"
                 required
                 value={form.jam_mulai}
-                onChange={(e) => setForm({ ...form, jam_mulai: e.target.value })}
+                onChange={(val) => setForm({ ...form, jam_mulai: val })}
               />
             </Field>
             <Field label="Selesai" id="jd-selesai">
-              <input
+              <InputJam24
                 id="jd-selesai"
-                type="time"
-                className="input"
                 required
                 value={form.jam_selesai}
-                onChange={(e) => setForm({ ...form, jam_selesai: e.target.value })}
+                onChange={(val) => setForm({ ...form, jam_selesai: val })}
               />
             </Field>
           </div>
