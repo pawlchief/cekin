@@ -95,6 +95,7 @@ api.use('/admin', require('./routes/admin'));
 
 api.use('/mata-kuliah', require('./routes/mataKuliah'));
 api.use('/kelas', require('./routes/kelas'));
+api.use('/sesi', require('./routes/sesi'));
 
 // Modul Rekap Kehadiran & Laporan
 api.use('/rekap', require('./routes/rekap'));

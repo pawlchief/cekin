@@ -21,7 +21,11 @@ const SESI_FROM = `
   FROM sesi_pertemuan s
   JOIN kelas k ON k.id = s.kelas_id
   JOIN mata_kuliah mk ON mk.id = k.mata_kuliah_id
-  LEFT JOIN jadwal j ON j.kelas_id = s.kelas_id`;
+  LEFT JOIN (
+    SELECT kelas_id, MIN(jam_mulai) AS jam_mulai, MIN(jam_selesai) AS jam_selesai
+    FROM jadwal
+    GROUP BY kelas_id
+  ) j ON j.kelas_id = s.kelas_id`;
 
 const STATUS_PRESENSI = ['hadir', 'izin', 'sakit', 'alpa'];
 

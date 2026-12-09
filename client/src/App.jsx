@@ -20,6 +20,7 @@ import Register from './pages/Register.jsx';
 import Rekap from './pages/Rekap.jsx';
 import ResetPassword from './pages/ResetPassword.jsx';
 import Riwayat from './pages/Riwayat.jsx';
+import SesiForm from './pages/SesiForm.jsx';
 import SesiKelas from './pages/SesiKelas.jsx';
 import { Forbidden, NotFound } from './pages/Status.jsx';
 
@@ -96,6 +97,8 @@ export default function App() {
             <Route path="rekap/laporan" element={<Laporan />} />
             <Route path="kelas/:kelasId" element={<DetailKelasDosen />} />
             <Route path="kelas/:kelasId/sesi" element={<SesiKelas />} />
+            <Route path="kelas/:kelasId/sesi/baru" element={<SesiForm />} />
+            <Route path="kelas/:kelasId/sesi/:sesiId/ubah" element={<SesiForm />} />
             <Route path="kelas/:kelasId/sesi/:sesiId" element={<DetailSesi />} />
           </Route>
 
