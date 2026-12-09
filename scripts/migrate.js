@@ -168,6 +168,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         }
       }
     }
+    // Rapikan nama kelas lama: buang awalan "Kelas " karena tampilan sudah menambahkannya sendiri
+    // (mencegah "Kelas Kelas A"). Aman diulang: setelah bersih, tidak ada baris yang cocok lagi.
+    const [bersih] = await conn.query(
+      "UPDATE kelas SET nama_kelas = TRIM(SUBSTRING(nama_kelas, 7)) WHERE LOWER(nama_kelas) LIKE 'kelas %' AND TRIM(SUBSTRING(nama_kelas, 7)) <> ''"
+    );
+    if (bersih.affectedRows) console.log(`Nama kelas dirapikan: ${bersih.affectedRows} baris.`);
+
     console.log('Skema database siap.');
   } finally {
     await conn.end();

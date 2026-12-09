@@ -322,14 +322,17 @@ router.delete('/:id/peserta/:mahasiswaId', requireRole('dosen', 'admin'), async 
   res.json({ message: `${mhs.nama} berhasil dikeluarkan dari Kelas ${kelas.nama_kelas}.` });
 });
 
+// Awalan "Kelas " dibuang karena tampilan sudah menambahkan kata "Kelas" sendiri.
+const bersihkanNama = (v) => String(v || '').trim().replace(/^kelas\s+/i, '').trim();
+
 // POST /api/kelas -> Buat kelas di bawah mata kuliah + auto generate kode_join (#13, #14)
 router.post('/', requireRole('dosen'), async (req, res) => {
   const mata_kuliah_id = Number(req.body.mata_kuliah_id);
-  const nama_kelas = String(req.body.nama_kelas || '').trim();
+  const nama_kelas = bersihkanNama(req.body.nama_kelas);
   const tahun_ajaran = req.body.tahun_ajaran ? String(req.body.tahun_ajaran).trim() : null;
 
-  if (!mata_kuliah_id || !nama_kelas) {
-    return res.status(400).json({ error: 'Mata kuliah dan nama kelas wajib diisi.' });
+  if (!mata_kuliah_id || !nama_kelas || /^kelas$/i.test(nama_kelas)) {
+    return res.status(400).json({ error: 'Mata kuliah dan nama kelas wajib diisi (contoh nama kelas: A).' });
   }
 
   const mk = await one(`SELECT * FROM mata_kuliah WHERE id = ?`, [mata_kuliah_id]);
@@ -363,11 +366,11 @@ router.put('/:id', requireRole('dosen'), async (req, res) => {
     return res.status(403).json({ error: 'Kamu hanya bisa mengedit kelas milikmu sendiri.' });
   }
 
-  const nama_kelas = String(req.body.nama_kelas || kelas.nama_kelas).trim();
+  const nama_kelas = bersihkanNama(req.body.nama_kelas || kelas.nama_kelas);
   const tahun_ajaran = req.body.tahun_ajaran !== undefined ? String(req.body.tahun_ajaran).trim() : kelas.tahun_ajaran;
 
-  if (!nama_kelas) {
-    return res.status(400).json({ error: 'Nama kelas tidak boleh kosong.' });
+  if (!nama_kelas || /^kelas$/i.test(nama_kelas)) {
+    return res.status(400).json({ error: 'Nama kelas tidak boleh kosong (contoh: A).' });
   }
 
   await q(

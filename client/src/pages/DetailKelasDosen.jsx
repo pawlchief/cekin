@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import Icon from '../components/Icon.jsx';
-import { Alert, PageHead, useConfirm } from '../components/ui.jsx';
+import TabelSesi from '../components/TabelSesi.jsx';
+import { Alert, fmtHariIni, useConfirm } from '../components/ui.jsx';
 import { fmtTanggal } from '../nav.js';
-import { BADGE_SESI } from '../presensi.js';
 
 const HARI_LABEL = {
   senin: 'Senin',
@@ -88,21 +88,23 @@ export default function DetailKelasDosen() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">
           <Link to="/kelas-saya" className="mb-1 inline-block text-xs font-semibold text-primary">
             ← Kembali ke Kelas Saya
           </Link>
-          <PageHead
-            title={k ? `${k.nama_mk} · Kelas ${k.nama_kelas}` : 'Detail Kelas'}
-            sub={
-              k
-                ? `${k.kode_mk}${kelasInfo?.sks ? ` · ${kelasInfo.sks} SKS` : ''}${
-                    k.tahun_ajaran ? ` · ${k.tahun_ajaran}` : ''
-                  }`
-                : 'Memuat...'
-            }
-          />
+          <h1 className="text-[28px] font-bold leading-tight">{k ? `${k.nama_mk} · Kelas ${k.nama_kelas}` : 'Detail Kelas'}</h1>
+          <p className="mt-1 text-sm text-muted">
+            {k
+              ? `${k.kode_mk}${kelasInfo?.sks ? ` · ${kelasInfo.sks} SKS` : ''}${k.tahun_ajaran ? ` · ${k.tahun_ajaran}` : ''}`
+              : 'Memuat...'}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3 sm:pt-5">
+          <div className="hidden items-center gap-2 rounded-btn border border-line bg-white px-3.5 py-2.5 text-[13px] font-medium text-muted sm:flex">
+            <Icon name="cal" className="text-primary" /> {fmtHariIni()}
+          </div>
+          <Link to={`/kelas/${kelasId}/sesi/baru`} className="btn-primary">+ Buat Sesi</Link>
         </div>
       </div>
 
@@ -210,62 +212,13 @@ export default function DetailKelasDosen() {
 
       {/* Konten Tab: Tabel Sesi Presensi */}
       {tab === 'sesi' && sesiRes && (
-        <section className="card !rounded-2xl !p-0 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-sm">
-              <thead>
-                <tr className="bg-soft text-xs font-semibold tracking-[0.5px] text-primary">
-                  <th className="px-5 py-[13px]">PERTEMUAN</th>
-                  <th className="px-3 py-[13px]">TANGGAL</th>
-                  <th className="px-3 py-[13px]">WAKTU</th>
-                  <th className="px-3 py-[13px]">STATUS</th>
-                  <th className="px-3 py-[13px]">HADIR</th>
-                  <th className="px-3 py-[13px]">AKSI</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sesiRes.data.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-5 py-12 text-center text-sm text-muted">
-                      Belum ada sesi presensi untuk kelas ini.
-                    </td>
-                  </tr>
-                ) : (
-                  sesiRes.data.map((s) => {
-                    const [cls, label] = BADGE_SESI[s.status_sesi];
-                    const mulai = s.status_sesi !== 'belum_dibuka';
-                    return (
-                      <tr key={s.id} className="even:bg-[#f8faff]">
-                        <td className="px-5 py-3 font-semibold text-ink">
-                          Pertemuan {s.pertemuan_ke}
-                        </td>
-                        <td className="px-3 py-3 text-muted">{fmtTanggal(s.tanggal)}</td>
-                        <td className="px-3 py-3 text-muted">
-                          {s.jam_mulai && s.jam_selesai ? `${s.jam_mulai} – ${s.jam_selesai}` : '–'}
-                        </td>
-                        <td className="px-3 py-3">
-                          <span className={cls}>{label}</span>
-                        </td>
-                        <td className="px-3 py-3 font-medium text-ink">
-                          {mulai ? `${s.jml_hadir} / ${totalMhs}` : '–'}
-                        </td>
-                        <td className="px-3 py-3">
-                          {mulai ? (
-                            <Link to={`/kelas/${kelasId}/sesi/${s.id}`} className="btn-ghost btn-sm">
-                              {s.status_sesi === 'dibuka' ? 'Lihat' : 'Koreksi'}
-                            </Link>
-                          ) : (
-                            <span className="text-muted">–</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+        <TabelSesi
+          kelasId={kelasId}
+          data={sesiRes.data}
+          totalMhs={totalMhs}
+          onSelesai={loadData}
+          onPesan={(tipe, teks) => { setNotice(tipe === 'ok' ? teks : ''); setError(tipe === 'ok' ? '' : teks); }}
+        />
       )}
 
       {/* Konten Tab: Daftar Peserta */}

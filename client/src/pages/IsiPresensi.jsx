@@ -209,6 +209,21 @@ export default function IsiPresensi() {
               </table>
             </div>
           </section>
+
+          <section className="card !rounded-2xl !p-5">
+            <h2 className="text-sm font-bold">Aturan presensi</h2>
+            <ul className="mt-3 flex flex-col gap-2">
+              {[
+                'Satu presensi per mahasiswa per sesi.',
+                'Presensi harus sesuai waktu sesi.',
+                'Kamu hanya bisa presensi di kelas yang kamu ikuti.'
+              ].map((t) => (
+                <li key={t} className="flex items-center gap-2 text-[13px] text-muted">
+                  <Icon name="check" size={16} className="shrink-0 text-primary" /> {t}
+                </li>
+              ))}
+            </ul>
+          </section>
         </>
       )}
     </div>

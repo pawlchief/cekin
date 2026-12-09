@@ -4,9 +4,10 @@ import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
 import { Alert, Field, PageHead, useConfirm } from '../components/ui.jsx';
+import { bersihkanNamaKelas, opsiTahunAjaran, tahunAjaranSekarang } from '../kelasUtil.js';
 
 const EMPTY_MK = { id: null, kode_mk: '', nama_mk: '', sks: 3, semester: '' };
-const EMPTY_KELAS = { id: null, mata_kuliah_id: null, nama_kelas: '', tahun_ajaran: 'Ganjil 2026/2027' };
+const EMPTY_KELAS = { id: null, mata_kuliah_id: null, nama_kelas: '', tahun_ajaran: tahunAjaranSekarang() };
 const PER_PAGE = 5;
 
 export default function MataKuliah() {
@@ -195,12 +196,12 @@ export default function MataKuliah() {
     try {
       const res = formKelas.id
         ? await api.put(`/kelas/${formKelas.id}`, {
-            nama_kelas: formKelas.nama_kelas,
+            nama_kelas: bersihkanNamaKelas(formKelas.nama_kelas),
             tahun_ajaran: formKelas.tahun_ajaran
           })
         : await api.post('/kelas', {
             mata_kuliah_id: formKelas.mata_kuliah_id,
-            nama_kelas: formKelas.nama_kelas,
+            nama_kelas: bersihkanNamaKelas(formKelas.nama_kelas),
             tahun_ajaran: formKelas.tahun_ajaran
           });
       setNotice(res.message);
@@ -592,7 +593,7 @@ export default function MataKuliah() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-base font-bold text-ink">Kelas {kls.nama_kelas}</p>
-                      <p className="text-xs text-muted">{kls.tahun_ajaran || 'Ganjil 2026/2027'}</p>
+                      <p className="text-xs text-muted">{kls.tahun_ajaran || tahunAjaranSekarang()}</p>
                     </div>
                     <span className={kls.is_pendaftaran_buka ? 'badge-ok' : 'badge-off'}>
                       {kls.is_pendaftaran_buka ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup'}
@@ -755,7 +756,7 @@ export default function MataKuliah() {
       {/* Modal Tambah / Edit Mata Kuliah */}
       <dialog
         ref={mkDialog}
-        className="w-[min(92vw,460px)] rounded-[20px] border-0 p-6 text-white [&_.label]:text-white [&_.text-muted]:text-white/80 shadow-card backdrop:bg-ink/60"
+        className="w-[min(92vw,460px)] rounded-[20px] border-0 bg-white p-6 text-ink shadow-card backdrop:bg-ink/60"
       >
         <h2 className="text-lg font-bold">{formMk.id ? 'Edit Mata Kuliah' : 'Buat Mata Kuliah'}</h2>
         <p className="mt-1 text-[13px] text-muted">Isi data mata kuliah yang kamu ampu.</p>
@@ -828,7 +829,7 @@ export default function MataKuliah() {
       {/* Modal Tambah / Edit Kelas */}
       <dialog
         ref={kelasDialog}
-        className="w-[min(92vw,460px)] rounded-[20px] border-0 p-6 text-white [&_.label]:text-white [&_.text-muted]:text-white/80 shadow-card backdrop:bg-ink/60"
+        className="w-[min(92vw,460px)] rounded-[20px] border-0 bg-white p-6 text-ink shadow-card backdrop:bg-ink/60"
       >
         <h2 className="text-lg font-bold">{formKelas.id ? 'Edit Kelas' : 'Buat Kelas Baru'}</h2>
         <p className="mt-1 text-[13px] text-muted">Isi data kelas, kode join dibuat otomatis.</p>
@@ -842,7 +843,7 @@ export default function MataKuliah() {
             <input
               id="kls-nama"
               className="input"
-              placeholder="Contoh: Kelas C"
+              placeholder="Contoh: C"
               required
               maxLength={50}
               value={formKelas.nama_kelas}
@@ -850,14 +851,19 @@ export default function MataKuliah() {
             />
           </Field>
           <Field label="Semester / Tahun Ajaran" id="kls-ta">
-            <input
+            <select
               id="kls-ta"
               className="input"
-              placeholder="Contoh: Ganjil 2026/2027"
-              maxLength={20}
               value={formKelas.tahun_ajaran}
               onChange={(e) => setFormKelas({ ...formKelas, tahun_ajaran: e.target.value })}
-            />
+            >
+              {!formKelas.tahun_ajaran && <option value="">Pilih semester</option>}
+              {opsiTahunAjaran(formKelas.tahun_ajaran).map((t) => (
+                <option key={t} value={t}>
+                  {t}{t === tahunAjaranSekarang() ? ' (semester ini)' : ''}
+                </option>
+              ))}
+            </select>
           </Field>
           {!formKelas.id && (
             <div className="rounded-xl bg-soft px-4 py-3 text-xs text-primary">

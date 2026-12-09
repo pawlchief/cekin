@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { Alert, Field, useConfirm } from '../components/ui.jsx';
+import { bersihkanNamaKelas, opsiTahunAjaran, tahunAjaranSekarang } from '../kelasUtil.js';
 
 const HARI_LABEL = {
   senin: 'Senin',
@@ -51,7 +52,7 @@ export default function KelasDosen() {
   const [formKelas, setFormKelas] = useState({
     mata_kuliah_id: '',
     nama_kelas: '',
-    tahun_ajaran: 'Ganjil 2026/2027'
+    tahun_ajaran: tahunAjaranSekarang()
   });
   const [modalErr, setModalErr] = useState('');
   const kelasDialog = useRef(null);
@@ -108,7 +109,7 @@ export default function KelasDosen() {
     setFormKelas({
       mata_kuliah_id: listMk[0]?.id ? String(listMk[0].id) : '',
       nama_kelas: '',
-      tahun_ajaran: 'Ganjil 2026/2027'
+      tahun_ajaran: tahunAjaranSekarang()
     });
     kelasDialog.current.showModal();
   }
@@ -124,7 +125,7 @@ export default function KelasDosen() {
     try {
       const res = await api.post('/kelas', {
         mata_kuliah_id: Number(formKelas.mata_kuliah_id),
-        nama_kelas: formKelas.nama_kelas,
+        nama_kelas: bersihkanNamaKelas(formKelas.nama_kelas),
         tahun_ajaran: formKelas.tahun_ajaran
       });
       setNotice(res.message || 'Kelas baru berhasil dibuat.');
@@ -141,7 +142,7 @@ export default function KelasDosen() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-extrabold tracking-tight text-ink">Kelas Saya</h1>
-          <p className="mt-1 text-sm text-muted">Kelas yang kamu ampu · Ganjil 2026/2027</p>
+          <p className="mt-1 text-sm text-muted">Kelas yang kamu ampu · {tahunAjaranSekarang()}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -207,7 +208,7 @@ export default function KelasDosen() {
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
                     <p className="text-sm font-bold text-ink">
-                      Kelas {kls.nama_kelas} · {kls.tahun_ajaran || 'Ganjil 2026/2027'}
+                      Kelas {kls.nama_kelas} · {kls.tahun_ajaran || tahunAjaranSekarang()}
                     </p>
                     <p className="mt-1 text-xs text-muted">
                       {kls.jumlah_peserta ?? 0} mahasiswa
@@ -255,7 +256,7 @@ export default function KelasDosen() {
       {/* Modal Buat Kelas Baru */}
       <dialog
         ref={kelasDialog}
-        className="w-[min(92vw,460px)] rounded-[20px] border-0 p-6 text-white [&_.label]:text-white [&_.text-muted]:text-white/80 shadow-card backdrop:bg-ink/60"
+        className="w-[min(92vw,460px)] rounded-[20px] border-0 bg-white p-6 text-ink shadow-card backdrop:bg-ink/60"
       >
         <h2 className="text-lg font-bold">Buat Kelas Baru</h2>
         <p className="mt-1 text-[13px] text-muted">
@@ -268,7 +269,7 @@ export default function KelasDosen() {
         )}
         {listMk.length === 0 ? (
           <div className="mt-4 space-y-4">
-            <p className="rounded-xl bg-white/10 p-3 text-xs text-white">
+            <p className="rounded-xl bg-soft p-3 text-xs text-primary">
               Kamu belum memiliki mata kuliah. Buat mata kuliah terlebih dahulu di menu{' '}
               <strong>Mata Kuliah</strong>.
             </p>
@@ -302,7 +303,7 @@ export default function KelasDosen() {
               <input
                 id="kls-nama-baru"
                 className="input"
-                placeholder="Contoh: A atau Kelas A"
+                placeholder="Contoh: A"
                 required
                 maxLength={50}
                 value={formKelas.nama_kelas}
@@ -310,14 +311,19 @@ export default function KelasDosen() {
               />
             </Field>
             <Field label="Semester / Tahun Ajaran" id="kls-ta-baru">
-              <input
+              <select
                 id="kls-ta-baru"
                 className="input"
-                placeholder="Contoh: Ganjil 2026/2027"
-                maxLength={20}
                 value={formKelas.tahun_ajaran}
                 onChange={(e) => setFormKelas({ ...formKelas, tahun_ajaran: e.target.value })}
-              />
+              >
+                {!formKelas.tahun_ajaran && <option value="">Pilih semester</option>}
+                {opsiTahunAjaran(formKelas.tahun_ajaran).map((t) => (
+                  <option key={t} value={t}>
+                    {t}{t === tahunAjaranSekarang() ? ' (semester ini)' : ''}
+                  </option>
+                ))}
+              </select>
             </Field>
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button type="button" className="btn-ghost" onClick={() => kelasDialog.current.close()}>
