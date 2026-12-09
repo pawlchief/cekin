@@ -1,8 +1,6 @@
 import Logo, { Lockup } from './Logo.jsx';
 import { Deco } from './ui.jsx';
 
-// Halaman masuk/daftar (Figma): hero gradien biru di kiri, form di kanan.
-// variant "login" = hero besar; "compact" = hero ringkas (Daftar, Menunggu Persetujuan).
 export default function AuthShell({ children, variant = 'login' }) {
   const login = variant === 'login';
   return (
@@ -18,8 +16,7 @@ export default function AuthShell({ children, variant = 'login' }) {
           <p className="text-[17px] font-medium text-pale">Presensi kampus, tanpa ribet.</p>
           {login ? (
             <>
-              <span className="mt-9 w-fit rounded-full bg-white/[0.16] px-3.5 py-1.5 text-xs font-bold tracking-[1px] text-white">KELOMPOK A5</span>
-              <p className="max-w-[600px] text-[46px] font-bold leading-[1.15] text-white">Sistem Presensi Perkuliahan</p>
+              <p className="mt-9 max-w-[600px] text-[46px] font-bold leading-[1.15] text-white">Sistem Presensi Perkuliahan</p>
               <p className="max-w-[540px] text-lg text-mist">Aplikasi pencatatan dan rekapitulasi kehadiran mahasiswa.</p>
               <div className="mt-3 flex flex-wrap gap-2.5">
                 {['Gabung kelas pakai kode', 'Presensi sesuai waktu', 'Rekap otomatis'].map((t) => (
