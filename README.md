@@ -1,117 +1,72 @@
-# Cekin: Sistem Presensi Perkuliahan
+﻿# Cekin — Sistem Presensi Perkuliahan
 
-Aplikasi web untuk mencatat dan merekap kehadiran mahasiswa. Dikerjakan **Kelompok A5** sebagai tugas besar mata kuliah Pengembangan Aplikasi Web. Desain mengikuti Figma "Sistem Presensi Perkuliahan - Kelompok A5".
+Aplikasi web pencatatan dan rekapitulasi kehadiran mahasiswa berbasis full-stack untuk tugas besar UAS mata kuliah **Pengembangan Aplikasi Web** oleh **Kelompok A5 (Kelas IF A 24)**, Program Studi Teknik Informatika, UIN Sunan Gunung Djati Bandung.
 
-## Fitur
+- **Aplikasi Online (HTTPS):** https://cekin.erlitaal.my.id
+- **Repositori GitHub:** https://github.com/pawlchief/cekin
+- **Dokumentasi Deployment:** [docs/deployment.md](docs/deployment.md)
+- **Dokumentasi Pengujian:** [docs/testing.md](docs/testing.md)
 
-**Untuk semua pengguna**
-- Login dengan **NIM, NIP, atau username** (email juga diterima)
-- Dashboard dan profil sesuai peran, ubah profil, dan ganti password
-- Lupa password dengan **kode OTP** lewat email (berlaku 5 menit, maksimal 5 kali percobaan)
-- Tampilan responsif: sidebar di desktop, bottom bar di mobile
+## Anggota Kelompok A5
 
-**Admin**
-- Menyetujui atau menolak pendaftaran dosen
-- Menambah, menonaktifkan/mengaktifkan, mereset password, dan menghapus akun
-- Melihat dan menghapus data kelas dari semua dosen
+| Nama Lengkap | NIM |
+| :--- | :--- |
+| Adi Satria Permana | 1247050074 |
+| Adi Karunia | 1247050127 |
+| Alya Khansa Dzafira | 1247050105 |
+| Erlita Amelia | 1247050088 |
+| Faiz Muhammad Ilham Hariry | 1247050032 |
 
-**Dosen**
-- Mengelola mata kuliah dan kelas, dengan **kode join acak 6 karakter** (generate ulang, buka/tutup pendaftaran)
-- Mengatur jadwal kelas dengan **pengecekan jadwal bentrok**
-- Memantau peserta kelas, melihat **rekap persentase kehadiran**, dan membuat **laporan presensi** (per sesi, kelas, dan periode, dengan filter kelas, tanggal, dan status)
-- **Ekspor laporan** ke CSV dan Excel (format rapi di Excel maupun WPS Office)
+## Fitur Wajib & Aturan Bisnis
 
-**Mahasiswa**
-- Bergabung ke kelas dengan kode join
-- Melihat jadwal kuliah, kelas yang diikuti, dan rekap kehadiran sendiri
-- Melihat **riwayat presensi pribadi**
+- **Administrator:** Verifikasi/persetujuan pendaftaran akun dosen, kelola akun pengguna (tambah, aktif/nonaktif, reset password, hapus), dan monitoring/moderasi seluruh kelas.
+- **Dosen:** CRUD mata kuliah dan kelas (kode join acak 6 karakter), pengaturan jadwal kuliah dengan deteksi bentrok ruang/waktu otomatis, pembuatan dan kontrol sesi pertemuan (mode `auto`, `buka`, `tutup`), koreksi status kehadiran, rekap persentase kehadiran, serta ekspor laporan ke format `.xlsx` dan `.csv`.
+- **Mahasiswa:** Registrasi mandiri, bergabung ke kelas via kode join 6 karakter, melihat jadwal kuliah terpadu, mengisi presensi pada sesi aktif, serta memantau riwayat dan rekap persentase kehadiran pribadi.
+- **Aturan Bisnis Tervalidasi:**
+  1. Satu presensi per mahasiswa per sesi pertemuan.
+  2. Pengisian presensi hanya diizinkan sesuai waktu sesi aktif.
+  3. Mahasiswa hanya dapat mengisi presensi pada kelas yang diikutinya.
 
-## Teknologi
+## Teknologi & Arsitektur
 
-| Bagian | Yang dipakai |
-|---|---|
-| Frontend | React 18, Vite, Tailwind CSS (SPA) |
-| Backend | Node.js, Express (REST API) |
-| Database | MySQL 8.4 |
-| Autentikasi | Session berbasis cookie (disimpan di MySQL), password di-hash dengan bcrypt |
-| Otorisasi | RBAC (admin, dosen, mahasiswa) ditambah pengecekan kepemilikan data |
-| Deployment | Docker dan Docker Compose, reverse proxy Caddy untuk HTTPS |
+| Lapisan | Teknologi |
+| :--- | :--- |
+| Frontend | React 18, Vite, Tailwind CSS, React Router DOM, XLSX |
+| Backend | Node.js, Express.js (RESTful API) |
+| Database | MySQL 8.4 (10 tabel relasional) |
+| Autentikasi & Keamanan | express-session, express-mysql-session, bcryptjs, CSRF token, Helmet, Express-Rate-Limit |
+| Deployment | Docker, Docker Compose, Ubuntu Linux VPS, Caddy Reverse Proxy (HTTPS / TLS) |
 
-```
-Browser --> Express (API + React hasil build) --> MySQL
-```
+## Cara Build & Menjalankan dengan Docker
 
-## Menjalankan dengan Docker
+1. Clone repositori dan masuk ke direktori proyek:
+   ```bash
+   git clone https://github.com/pawlchief/cekin.git
+   cd cekin
+   ```
+2. Salin konfigurasi environment dan sesuaikan nilainya:
+   ```bash
+   cp .env.example .env
+   ```
+3. Build image dan jalankan seluruh container di latar belakang:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Periksa status container dan log aplikasi:
+   ```bash
+   docker compose ps
+   docker compose logs -f app
+   ```
 
-Butuh Docker Desktop (atau Docker Engine di server).
+## Struktur Proyek
 
-```bash
-git clone https://github.com/pawlchief/cekin.git
-cd cekin
-cp .env.example .env        # lalu isi nilainya (lihat tabel di bawah)
-docker compose up -d --build
-docker compose ps           # app dan db harus running, app "healthy"
-```
-
-Variabel penting di `.env`:
-
-| Variabel | Isi |
-|---|---|
-| `SESSION_SECRET` | String acak minimal 32 karakter: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Konfigurasi MySQL (password kuat) |
-| `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin pertama (password minimal 8 karakter, huruf dan angka) |
-| `SMTP_*`, `MAIL_FROM` | Opsional. Kosong = kode OTP tampil di log server |
-| `COOKIE_SECURE`, `TRUST_PROXY` | `true` bila sudah HTTPS di belakang Caddy/Nginx |
-
-
-**Admin pertama:** `npm run db:init` (dijalankan otomatis saat container app menyala) membuat admin dari `ADMIN_*` bila belum ada admin. Masuk dengan username yang diisi di `ADMIN_USERNAME`. Kalau admin belum terbuat, angkat satu akun terdaftar lewat SQL:
-
-```sql
-UPDATE users SET role = 'admin', status = 'aktif' WHERE email = 'email-akun-itu';
-```
-
-## Menjalankan untuk pengembangan
-
-Butuh Node.js 20 atau lebih baru.
-
-```bash
-cp .env.example .env
-docker compose up -d db     # hanya database
-npm install
-npm run db:init             # membuat atau memperbarui tabel (aman diulang)
-npm run dev                 # API dan React
-```
-
-Setiap `git pull` yang menambah tabel baru perlu diikuti `npm run db:init`. Di mode Docker cukup `docker compose up -d --build`.
-
-## Peran dan hak akses
-
-| Peran | Cara mendapatkan akun | Hak akses |
-|---|---|---|
-| Admin | Dibuat dari konfigurasi server atau oleh admin lain, tidak bisa mendaftar sendiri | Kelola akun, lihat dan hapus semua data |
-| Dosen | Daftar sendiri, **menunggu persetujuan admin** | Mengelola mata kuliah, kelas, dan jadwal **miliknya** |
-| Mahasiswa | Daftar sendiri, langsung aktif | Melihat dan bergabung ke kelas, jadwal, dan rekap miliknya |
-
-Hak akses dicek di server (`requireRole`), bukan hanya disembunyikan di tampilan.
-
-## Keamanan
-
-- Password di-hash dengan bcrypt (cost 12), tidak pernah disimpan sebagai teks asli
-- Session di server (tabel `sessions`), cookie `httpOnly` dan `SameSite=Strict`, dibuat ulang saat login
-- Akses langsung dicabut saat akun dinonaktifkan, ditolak, dihapus, atau password diganti
-- Token CSRF pada setiap request yang mengubah data, header keamanan lewat Helmet, dan pembatasan percobaan login
-- Query memakai parameter (bukan sambungan teks), dan input divalidasi di server
-- Rahasia hanya ada di `.env` (tidak masuk Git maupun image Docker), dan port database hanya terbuka di `127.0.0.1`
-
-## Struktur proyek
-
-```
+```text
 cekin/
-├── server/            API Express (routes, middleware, lib, config)
-├── client/            React + Vite + Tailwind (src/pages, src/components)
-├── database/          schema.sql
-├── scripts/           migrate.js (menyiapkan tabel dan admin pertama)
-├── docs/              deployment.md, testing.md
+├── client/            # Frontend React + Vite + Tailwind CSS
+├── server/            # Backend Express REST API (routes, middleware, lib, config)
+├── database/          # Skema relasional MySQL (schema.sql)
+├── scripts/           # Migrasi database & inisialisasi akun admin (migrate.js)
+├── docs/              # Dokumentasi deployment.md & testing.md
 ├── Dockerfile
 ├── compose.yaml
 ├── .dockerignore
@@ -120,17 +75,10 @@ cekin/
 └── README.md
 ```
 
+## Keamanan Aplikasi
 
-## Kelompok A5
-
-| Nama | NIM |
-|---|---|
-| Adi Satria Permana | 1247050074 |
-| Adi Karunia | 1247050127 |
-| Erlita Amelia | 1247050088 |
-| Faiz Muhammad Ilham Hariry | 1247050032 |
-| Alya Khansa Dzafira| 1247050105 |
-
----
-
-Dibuat sebagai tugas besar UAS, Pengembangan Aplikasi Website.
+- Password di-hash menggunakan `bcrypt` (cost 12) dan tidak pernah disimpan dalam bentuk plain text.
+- Manajemen sesi tersimpan di MySQL dengan cookie `httpOnly`, `SameSite=Strict`, dan `Secure` pada HTTPS.
+- Validasi input dan pemeriksaan hak akses peran (RBAC) dilakukan langsung di sisi server.
+- Seluruh query database menggunakan parameterized queries untuk mencegah SQL Injection.
+- File `.env` dikecualikan dari Git dan Docker image, serta port MySQL hanya dibuka pada `127.0.0.1`.
