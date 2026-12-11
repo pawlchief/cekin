@@ -44,19 +44,36 @@ router.put('/', async (req, res) => {
   const emailBaru = emailInput ? V.email(b.email) : null;
   if (emailInput && !emailBaru) errors.push('Format email tidak valid.');
 
-  // Username: hanya mahasiswa & dosen. Kosong = hapus username (login tetap bisa pakai NIM/NIP).
-  let username = req.user.username ?? null;
-  let usernameBaru = username;
+  // Username admin disimpan di nim_nip.
+  // Username mahasiswa/dosen disimpan di username.
+  const isAdmin = req.user.role === 'admin';
+  const usernameLama = isAdmin
+    ? req.user.nim_nip
+    : (req.user.username ?? null);
+
+  let usernameBaru = usernameLama;
   let usernameInput = false;
-  if (b.username !== undefined && req.user.role !== 'admin') {
+
+  if (b.username !== undefined) {
     const mentah = String(b.username ?? '').trim();
-    if (mentah === '') usernameBaru = null;
-    else {
+
+    if (isAdmin && mentah === '') {
+      errors.push('Username admin wajib diisi.');
+    } else if (mentah === '') {
+      // Mahasiswa/dosen boleh menghapus username.
+      usernameBaru = null;
+    } else {
       const v = V.username(mentah);
-      if (!v) errors.push('Username 3-30 karakter, diawali huruf, hanya huruf, angka, titik, strip, atau garis bawah.');
-      else usernameBaru = v;
+      if (!v) {
+        errors.push('Username 3-30 karakter, diawali huruf, hanya huruf, angka, titik, strip, atau garis bawah.');
+      } else {
+        usernameBaru = v;
+      }
     }
-    usernameInput = !errors.some((e) => e.startsWith('Username')) && usernameBaru !== username;
+
+    usernameInput =
+      !errors.some((e) => e.startsWith('Username')) &&
+      usernameBaru !== usernameLama;
   }
 
   // Mengganti email/username = mengganti kunci masuk, jadi butuh kata sandi saat ini.
@@ -73,9 +90,8 @@ router.put('/', async (req, res) => {
           if (await one('SELECT id FROM users WHERE email = ? AND id <> ?', [emailBaru, req.user.id])) errors.push('Email sudah dipakai akun lain.');
           else email = emailBaru;
         }
-        if (usernameInput) {
-          if (usernameBaru && (await identitasDipakai(usernameBaru, req.user.id))) errors.push('Username sudah dipakai akun lain.');
-          else username = usernameBaru;
+        if (usernameInput && await identitasDipakai(usernameBaru, req.user.id)) {
+        errors.push('Username sudah dipakai akun lain.');
         }
       }
     }
@@ -101,14 +117,28 @@ router.put('/', async (req, res) => {
   if (errors.length) return res.status(400).json({ errors });
 
   try {
-    await q('UPDATE users SET nama = ?, email = ?, username = ?, no_hp = ?, program_studi = ?, angkatan = ?, departemen = ?, jabatan = ? WHERE id = ?',
-      [nama, email, username, hp || null, program_studi ?? null, angkatan ?? null, departemen ?? null, jabatan ?? null, req.user.id]);
+    const kolomUsername = isAdmin ? 'nim_nip' : 'username';
+
+    await q(
+      `UPDATE users SET nama = ?, email = ?, ${kolomUsername} = ?, no_hp = ?, program_studi = ?, angkatan = ?, departemen = ?, jabatan = ? WHERE id = ?`,
+      [
+        nama,
+        email,
+        usernameBaru,
+        hp || null,
+        program_studi ?? null,
+        angkatan ?? null,
+        departemen ?? null,
+        jabatan ?? null,
+        req.user.id
+      ]
+    );
   } catch (e) {
     if (e.code === 'ER_DUP_ENTRY') return res.status(400).json({ errors: [/username/.test(e.message) ? 'Username sudah dipakai akun lain.' : 'Email sudah dipakai akun lain.'] });
     throw e;
   }
   const emailBerubah = email.toLowerCase() !== String(req.user.email).toLowerCase();
-  const usernameBerubah = username !== (req.user.username ?? null);
+  const usernameBerubah = usernameBaru !== usernameLama;
   if (emailBerubah || usernameBerubah) {
     gagalEmail.delete(req.user.id);
     await killUserSessions(req.user.id, req.sessionID); // keluarkan perangkat lain

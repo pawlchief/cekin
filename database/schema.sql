@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS users (
   jabatan VARCHAR(100) NULL,
   last_login_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  foto_updated_at DATETIME(3) NULL,
   UNIQUE KEY uq_users_email (email),
   UNIQUE KEY uq_users_nim_nip (nim_nip),
   UNIQUE KEY uq_users_username (username)

@@ -37,29 +37,82 @@ router.get('/akun', async (req, res) => {
   res.json({ rows, count });
 });
 
+
 router.post('/akun', async (req, res) => {
   const b = req.body;
   const errors = [];
+
   const nama = V.str(b.nama, { min: 2, max: 100 });
   const email = V.email(b.email);
   const role = V.oneOf(b.role, ROLES);
-  const nimNip = V.nimNip(b.nim_nip);
+
+  // Admin memakai username, sedangkan dosen/mahasiswa memakai NIM/NIP.
+  const identitas = role === 'admin'
+    ? V.username(b.nim_nip)
+    : V.nimNip(b.nim_nip);
+
   const pwErr = V.passwordError(b.password);
+
   if (!nama) errors.push('Nama wajib diisi (2-100 karakter).');
   if (!email) errors.push('Format email tidak valid.');
   if (!role) errors.push('Peran tidak valid.');
-  if (!nimNip) errors.push('NIM/NIP/username wajib diisi (3-30 karakter: huruf, angka, titik, strip). Dipakai untuk masuk.');
-  if (pwErr) errors.push(pwErr);
-  if (errors.length) return res.status(400).json({ errors });
 
-  if (nimNip && (await identitasDipakai(nimNip))) return res.status(409).json({ errors: ['NIM/NIP sudah terdaftar.'] });
+  if (!identitas) {
+    errors.push(
+      role === 'admin'
+        ? 'Username admin harus 3-30 karakter, diawali huruf, dan hanya menggunakan huruf, angka, titik, strip, atau garis bawah.'
+        : 'NIM/NIP wajib diisi dengan format yang valid.'
+    );
+  }
+
+  if (pwErr) errors.push(pwErr);
+
+  if (errors.length) {
+    return res.status(400).json({ errors });
+  }
+
+  if (await identitasDipakai(identitas)) {
+    return res.status(409).json({
+      errors: [
+        role === 'admin'
+          ? 'Username sudah dipakai akun lain.'
+          : 'NIM/NIP sudah terdaftar.'
+      ]
+    });
+  }
+
   try {
-    await q('INSERT INTO users (nama, email, nim_nip, password_hash, role, status) VALUES (?, ?, ?, ?, ?, ?)', [nama, email, nimNip, await bcrypt.hash(b.password, 12), role, 'aktif']);
+    await q(
+      `INSERT INTO users
+       (nama, email, nim_nip, password_hash, role, status)
+       VALUES (?, ?, ?, ?, ?, 'aktif')`,
+      [
+        nama,
+        email,
+        identitas,
+        await bcrypt.hash(b.password, 12),
+        role
+      ]
+    );
   } catch (e) {
     if (e.code !== 'ER_DUP_ENTRY') throw e;
-    return res.status(409).json({ errors: [/nim_nip/.test(e.message) ? 'NIM/NIP sudah terdaftar.' : 'Email sudah terdaftar.'] });
+
+    return res.status(409).json({
+      errors: [
+        /nim_nip/.test(e.message)
+          ? (role === 'admin'
+              ? 'Username sudah dipakai akun lain.'
+              : 'NIM/NIP sudah terdaftar.')
+          : 'Email sudah terdaftar.'
+      ]
+    });
   }
-  res.status(201).json({ message: `Akun ${nama} dibuat dan langsung aktif.` });
+
+  res.status(201).json({
+    message: role === 'admin'
+      ? `Admin baru ${nama} berhasil dibuat dan langsung aktif.`
+      : `Akun ${nama} dibuat dan langsung aktif.`
+  });
 });
 
 async function target(req, res) {
