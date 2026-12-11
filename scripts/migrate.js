@@ -48,7 +48,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       angkatan: 'SMALLINT UNSIGNED NULL',
       departemen: 'VARCHAR(100) NULL',
       jabatan: 'VARCHAR(100) NULL',
-      last_login_at: 'DATETIME NULL'
+      last_login_at: 'DATETIME NULL',
+      username: 'VARCHAR(30) NULL'
     };
 
     for (const [nama, def] of Object.entries(userTambah)) {
@@ -56,6 +57,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         await conn.query(`ALTER TABLE users ADD COLUMN ${nama} ${def}`);
         console.log(`Kolom users.${nama} ditambahkan.`);
       }
+    }
+
+    const [idxUsername] = await conn.query(
+      "SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND INDEX_NAME = 'uq_users_username' LIMIT 1"
+    );
+    if (idxUsername.length === 0) {
+      await conn.query('ALTER TABLE users ADD UNIQUE KEY uq_users_username (username)');
+      console.log('Indeks unik users.username ditambahkan.');
     }
 
     await conn.query(

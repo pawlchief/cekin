@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
-import { Alert, Deco, PageHead, useConfirm } from '../components/ui.jsx';
+import { Lockup } from '../components/Logo.jsx';
+import { Alert, Deco, PageHead, badgePersen, barKelas,AvatarUser, useConfirm } from '../components/ui.jsx';
 import { ID_LABEL, fmtTanggal } from '../nav.js';
 
 const NAMA_HARI = ['minggu', 'senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu']; // urutan Date.getDay()
@@ -251,6 +252,82 @@ function DosenDashboard({ user }) {
   );
 }
 
+const HARI_PENDEK = { senin: 'Senin', selasa: 'Selasa', rabu: 'Rabu', kamis: 'Kamis', jumat: 'Jumat' };
+
+// Dashboard mahasiswa versi mobile (Figma M2).
+function MahasiswaMobile({ user, data, error, hariIni, loading }) {
+  const r = data?.ringkas;
+  const sesi = data?.sesi_dibuka || [];
+  const batas = data?.batas ?? 75;
+  const jadwalKelas = (id) => (data?.jadwal || []).find((j) => j.kelas_id === id);
+  const sub = loading ? 'Memuat ringkasan...'
+    : sesi.length ? `Kamu punya ${sesi.length} sesi presensi dibuka`
+    : r && r.kelas === 0 ? 'Kamu belum bergabung ke kelas mana pun.'
+    : hariIni ? `Kamu punya ${hariIni} kelas hari ini.` : 'Tidak ada kuliah hari ini.';
+
+  return (
+    <div className="flex flex-col gap-3.5 lg:hidden">
+      <header className="relative -mx-5 -mt-5 mb-1.5 flex flex-col gap-3.5 overflow-hidden rounded-b-[26px] bg-[linear-gradient(158deg,#2563eb_14.3%,#1e40af_85.7%)] p-5 pb-[33px] print:hidden">
+        <Deco className="-right-[55px] -top-[60px] size-[200px]" />
+        <Deco className="-left-10 top-[60px] size-[120px]" />
+        <div className="relative flex items-center justify-between">
+          <Lockup size={30} gap="gap-[7px]" textClass="text-xl text-white" />
+          <Link to="/profil" aria-label="Profil saya" className="rounded-full"><AvatarUser user={user} className="size-[34px]" textClass="text-xs" /></Link>
+        </div>
+        <div className="relative">
+          <h1 className="text-2xl font-bold text-white">Halo, {namaDepan(user.nama)}</h1>
+          <p className="mt-0.5 text-[13px] text-mist">{sub}</p>
+        </div>
+      </header>
+
+      {error && <Alert>{error}</Alert>}
+
+      {sesi.map((s) => (
+        <section key={s.sesi_id} className="flex flex-col items-start gap-1 rounded-2xl border border-line bg-white p-4 shadow-lift">
+          <span className="badge-ok">Sesi dibuka</span>
+          <p className="mt-0.5 text-[17px] font-bold leading-[22px]">{s.nama_mk} · Kelas {s.nama_kelas}</p>
+          <p className="mb-1 text-[13px] leading-4 text-muted">Pertemuan {s.pertemuan_ke}{s.jam_selesai ? ` · ditutup ${s.jam_selesai}` : ''}</p>
+          <Link to={`/kelas/${s.kelas_id}/presensi`} className="btn-primary w-full !py-[11px]">Isi presensi</Link>
+        </section>
+      ))}
+
+      <div className="grid grid-cols-2 gap-3">
+        {[
+          ['Kehadiran', r ? pct(r.rata_hadir) : '–', 'trend', '#dcfce7', '#16a34a'],
+          ['Kelas', r ? r.kelas : '–', 'book', '#eaf1ff', '#2563eb']
+        ].map(([label, value, icon, tint, color]) => (
+          <div key={label} className="flex items-center gap-2.5 rounded-[14px] border border-line bg-white p-3 shadow-lift">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style={{ background: tint, color }}><Icon name={icon} size={18} /></span>
+            <div className="min-w-0 leading-tight">
+              <p className="text-[22px] font-bold leading-6">{value}</p>
+              <p className="text-xs text-muted">{label}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="mt-1.5 text-[15px] font-semibold">Kelas saya</h2>
+      {loading ? (
+        <p className="text-sm text-muted">Memuat data...</p>
+      ) : (data?.kelas || []).length === 0 ? (
+        <Link to="/kelas-saya" className="rounded-[14px] border border-line bg-white p-4 text-center text-[13px] text-muted">Belum ada kelas. Ketuk untuk bergabung dengan kode dari dosen.</Link>
+      ) : (data.kelas).map((k) => {
+        const j = jadwalKelas(k.id);
+        return (
+          <Link key={k.id} to={`/kelas/${k.id}/presensi`} className="mb-0.5 flex items-center gap-3 rounded-[14px] border border-line bg-white px-3 py-[11px]">
+            <span className={`h-9 w-1.5 shrink-0 rounded-full ${barKelas(k.id)}`} />
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-sm font-semibold">{k.nama}</span>
+              <span className="mt-0.5 block truncate text-xs text-muted">Kelas {k.nama_kelas}{j ? ` · ${HARI_PENDEK[j.hari]} ${j.jam_mulai}` : ''}</span>
+            </span>
+            <span className={badgePersen(k.persen, batas)}>{pct(k.persen)}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 function MahasiswaDashboard({ user }) {
   const { data, error } = useDashboard();
   const now = useNow();
@@ -260,7 +337,9 @@ function MahasiswaDashboard({ user }) {
   const hariIni = jadwal.filter((j) => j.hari === NAMA_HARI[now.getDay()]).length;
 
   return (
-    <div className="flex flex-col gap-[22px]">
+    <>
+    <MahasiswaMobile user={user} data={data} error={error} hariIni={hariIni} loading={loading} />
+    <div className="hidden flex-col gap-[22px] lg:flex">
       <PageHead title="Dashboard" sub="Ringkasan kuliah kamu" />
       {error && <Alert>{error}</Alert>}
       <Hero title={`Halo, ${user.nama}`}
@@ -277,6 +356,7 @@ function MahasiswaDashboard({ user }) {
         <PanelKehadiran judul="Kehadiran per mata kuliah" kelas={data?.kelas || []} batas={data?.batas ?? 75} loading={loading} />
       </div>
     </div>
+    </>
   );
 }
 

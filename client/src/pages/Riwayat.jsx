@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import Icon from '../components/Icon.jsx';
-import { Alert, PageHead } from '../components/ui.jsx';
-import { fmtTanggal } from '../nav.js';
+import { Alert, MobileHeader, PageHead } from '../components/ui.jsx';
+import { fmtTanggal, fmtTglPendek } from '../nav.js';
 
 const STATUS = [['semua', 'Semua status'], ['hadir', 'Hadir'], ['izin', 'Izin'], ['sakit', 'Sakit'], ['alpa', 'Alpa']];
 const BADGE = { hadir: 'badge-ok', izin: 'badge-warn', sakit: 'badge-warn', alpa: 'badge-bad' };
@@ -51,10 +51,11 @@ export default function Riwayat() {
   const select = 'input !w-auto min-w-[150px]';
   return (
     <>
-      <PageHead title="Riwayat Presensi" sub="Semua presensi yang pernah kamu isi" />
+      <MobileHeader className="!mb-5" title="Riwayat Presensi" sub={semester === SEMUA ? 'Semua semester' : semester === semesterList[0] ? 'Semester ini' : `Semester ${semester}`} />
+      <div className="hidden lg:block"><PageHead title="Riwayat Presensi" sub="Semua presensi yang pernah kamu isi" /></div>
       {error && <div className="mb-4"><Alert>{error}</Alert></div>}
       <div className="flex flex-col gap-[18px]">
-        <div className="flex flex-wrap gap-3">
+        <div className="hidden flex-wrap gap-3 lg:flex">
           <label className="relative min-w-[220px] flex-1">
             <span className="sr-only">Cari mata kuliah</span>
             <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
@@ -74,28 +75,28 @@ export default function Riwayat() {
         </div>
 
         {/* Mobile: status sebagai chip, daftar sebagai kartu */}
-        <div className="flex flex-wrap gap-2 md:hidden" role="group" aria-label="Filter status">
+        <div className="flex gap-2 lg:hidden" role="group" aria-label="Filter status">
           {STATUS.map(([k, nama]) => (
-            <button key={k} type="button" aria-pressed={status === k} className={status === k ? 'btn-primary btn-sm' : 'btn-ghost btn-sm !rounded-full'} onClick={() => setStatus(k)}>
+            <button key={k} type="button" aria-pressed={status === k} className={`rounded-full px-3 py-[7px] text-[13px] leading-[18px] ${status === k ? 'bg-gradient-to-br from-primary to-royal font-bold text-white' : 'border border-line bg-white font-medium text-muted'}`} onClick={() => setStatus(k)}>
               {k === 'semua' ? 'Semua' : nama}
             </button>
           ))}
         </div>
-        <ul className="flex flex-col gap-3 md:hidden">
+        <ul className="flex flex-col gap-[11px] lg:hidden">
           {kosong ? (
-            <li className="card !rounded-2xl py-10 text-center text-sm text-muted">{kosong}</li>
+            <li className="rounded-2xl border border-line bg-white py-10 text-center text-sm text-muted shadow-lift">{kosong}</li>
           ) : rows.map((r) => (
-            <li key={`${r.sesi_id}`} className="card flex items-center justify-between gap-3 !rounded-2xl !p-4">
+            <li key={`${r.sesi_id}`} className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-white px-4 py-3 shadow-lift">
               <div className="min-w-0">
-                <p className="truncate font-semibold">{r.nama_mk} {r.nama_kelas}</p>
-                <p className="text-xs text-muted">{fmtTanggal(r.tanggal)} · Pertemuan {r.pertemuan_ke} · {waktu(r)}</p>
+                <p className="truncate text-[15px] font-semibold leading-[18px]">{fmtTglPendek(r.tanggal)} · {r.nama_mk} {r.nama_kelas}</p>
+                <p className="mt-0.5 text-[13px] leading-4 text-muted">Pertemuan {r.pertemuan_ke} · {waktu(r)}</p>
               </div>
               <span className={BADGE[r.status]}>{label(r.status)}</span>
             </li>
           ))}
         </ul>
 
-        <section className="card hidden !rounded-2xl !p-0 overflow-hidden md:block">
+        <section className="card hidden !rounded-2xl !p-0 overflow-hidden lg:block">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>

@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 
 const PALET = ['#2563eb', '#d97706', '#16a34a', '#8b5cf6', '#0284c7'];
@@ -47,7 +48,6 @@ export function PasswordInput({ id, value, onChange, autoComplete, required = tr
   );
 }
 
-// Judul halaman + tanggal hari ini (kanan atas) seperti di Figma.
 export function PageHead({ title, sub }) {
   return (
     <div className="mb-6 flex items-start justify-between gap-4">
@@ -62,8 +62,59 @@ export function PageHead({ title, sub }) {
   );
 }
 
-// Lingkaran dekoratif putih transparan (seperti di Figma).
+// Warna per kelas (sama di semua halaman mobile): biru, teal, oranye, ungu, mawar, langit.
+export const BAR_KELAS = [
+  'bg-gradient-to-b from-[#2563eb] to-[#1e40af]',
+  'bg-gradient-to-b from-[#14b8a6] to-[#0f766e]',
+  'bg-gradient-to-b from-[#f59e0b] to-[#c2410c]',
+  'bg-gradient-to-b from-[#8b5cf6] to-[#5b21b6]',
+  'bg-gradient-to-b from-[#f43f5e] to-[#9f1239]',
+  'bg-gradient-to-b from-[#0ea5e9] to-[#075985]'
+];
+export const idxKelas = (id) => (((Number(id) - 1) % BAR_KELAS.length) + BAR_KELAS.length) % BAR_KELAS.length;
+export const barKelas = (id) => BAR_KELAS[idxKelas(id)];
+
+// Badge persentase kehadiran: hijau kalau aman, kuning kalau di bawah batas.
+export const badgePersen = (p, batas = 75) =>
+  (p == null ? 'badge bg-line text-muted' : p >= batas ? 'badge bg-[#dcfce7] text-ok' : 'badge bg-[#fef3c7] text-[#b45309]');
+
+// Header gradient halaman mobile (Figma M2-M9): hanya tampil < lg, menempel ke tepi layar.
+export function MobileHeader({ title, sub, right, back, children, className = '', titleClass = 'text-[22px] leading-[26px]', tone = 'biru' }) {
+  return (
+    <header className={`relative -mx-5 -mt-5 mb-1.5 overflow-hidden rounded-b-[24px] ${tone === 'hijau' ? 'bg-[linear-gradient(165deg,#16a34a_14.3%,#0f766e_85.7%)]' : 'bg-[linear-gradient(165deg,#2563eb_14.3%,#1e40af_85.7%)]'} p-5 lg:hidden print:hidden ${className}`}>
+      <Deco className="-right-[55px] -top-[60px] size-[200px]" />
+      <Deco className="-left-10 top-[50px] size-[110px]" />
+      <div className="relative flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          {back && <Link to={back} aria-label="Kembali" className="flex size-5 shrink-0 items-center justify-center text-white"><Icon name="back" size={20} /></Link>}
+          <h1 className={`truncate font-bold text-white ${titleClass}`}>{title}</h1>
+        </div>
+        {right}
+      </div>
+      {sub && <p className="relative mt-1.5 text-[13px] leading-4 text-mist">{sub}</p>}
+      {children && <div className="relative">{children}</div>}
+    </header>
+  );
+}
+
+// Tombol ikon kecil di kanan header (34px, putih transparan).
+export const HeaderBtn = ({ children, ...p }) => (
+  <button type="button" {...p} className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-white/20 text-white">{children}</button>
+);
+
 export const Deco = ({ className }) => <span aria-hidden="true" className={`pointer-events-none absolute rounded-full bg-white/[0.09] ${className}`} />;
+
+export function AvatarUser({ user, className = '', textClass = 'text-[13px]' }) {
+  const [gagal, setGagal] = useState(false);
+  useEffect(() => setGagal(false), [user?.foto]);
+  return (
+    <span className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-accent to-[#f59e0b] font-bold text-navy ${textClass} ${className}`}>
+      {user?.foto && !gagal
+        ? <img src={user.foto} alt="" onError={() => setGagal(true)} className="size-full object-cover" />
+        : initials(user?.nama)}
+    </span>
+  );
+}
 
 export function Avatar({ nama, id, size = 32 }) {
   return (
@@ -73,8 +124,7 @@ export function Avatar({ nama, id, size = 32 }) {
   );
 }
 
-// Dialog konfirmasi (Figma "Konfirmasi Hapus"):
-//   const [confirm, dialog] = useConfirm();  if (await confirm('teks', { title, ok })) ...
+
 export function useConfirm() {
   const ref = useRef(null);
   const resolver = useRef(null);

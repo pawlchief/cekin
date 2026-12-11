@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const { q, one } = require('../config/db');
+const { SESI_COLS, SESI_FROM } = require('../lib/sesi');
 
 // Batas aman kehadiran (%), sama dengan routes/rekap.js.
 const BATAS_PERSEN = 75;
@@ -129,11 +130,26 @@ async function dataMahasiswa(user) {
     hadir += k.jml_hadir;
     slot += k.jml_sesi;
     izinSakit += k.jml_izin_sakit;
-    return { id: k.id, nama: k.nama_mk, persen: persen(k.jml_hadir, k.jml_sesi) };
+    return { id: k.id, nama: k.nama_mk, nama_kelas: k.nama_kelas, persen: persen(k.jml_hadir, k.jml_sesi) };
   });
+
+  // Sesi yang sedang dibuka dan belum diisi mahasiswa ini (kartu "Sesi dibuka" di dashboard mobile).
+  const semuaSesi = await q(
+    `SELECT ${SESI_COLS}, p.id AS presensi_id
+       ${SESI_FROM}
+       JOIN kelas_mahasiswa km ON km.kelas_id = s.kelas_id AND km.mahasiswa_id = ?
+       LEFT JOIN presensi p ON p.sesi_id = s.id AND p.mahasiswa_id = ?
+      ORDER BY s.tanggal DESC, s.pertemuan_ke DESC
+      LIMIT 50`,
+    [user.id, user.id]
+  );
+  const sesiDibuka = semuaSesi
+    .filter((s) => s.status_sesi === 'dibuka' && !s.presensi_id)
+    .map((s) => ({ sesi_id: s.id, kelas_id: s.kelas_id, nama_mk: s.nama_mk, nama_kelas: s.nama_kelas, pertemuan_ke: s.pertemuan_ke, jam_selesai: s.jam_selesai }));
 
   return {
     ringkas: { kelas: kelas.length, rata_hadir: persen(hadir, slot), izin_sakit: izinSakit },
+    sesi_dibuka: sesiDibuka,
     kelas: perKelas,
     jadwal: await ambilJadwal('j.kelas_id IN (SELECT kelas_id FROM kelas_mahasiswa WHERE mahasiswa_id = ?)', [user.id])
   };

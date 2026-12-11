@@ -52,5 +52,7 @@ export const fmtTanggal = (s) =>
     ? `${Number(s.slice(8, 10))} ${BULAN[Number(s.slice(5, 7)) - 1]} ${s.slice(0, 4)}`
     : '-');
 
+export const fmtTglPendek = (s) => (s ? `${Number(s.slice(8, 10))} ${BULAN[Number(s.slice(5, 7)) - 1]}` : '-');
+
 export const fmtWaktu = (s) =>
   (s ? `${fmtTanggal(s)}, ${s.slice(11, 16)}` : '-');

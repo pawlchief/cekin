@@ -5,6 +5,7 @@ import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
 import { Alert, Avatar, ErrorList, Field, PageHead, useConfirm } from '../components/ui.jsx';
 import { ROLE_LABEL, STATUS_BADGE } from '../nav.js';
+import EditAkunDialog from '../components/EditAkunDialog.jsx';
 
 const EMPTY_FORM = { nama: '', email: '', nim_nip: '', role: 'mahasiswa', password: '' };
 const CHIPS = [['all', 'Semua'], ['dosen', 'Dosen'], ['mahasiswa', 'Mahasiswa'], ['pending', 'Menunggu persetujuan']];
@@ -25,6 +26,7 @@ export default function AdminAkun() {
   const [formErrors, setFormErrors] = useState([]);
   const [confirm, dialog] = useConfirm();
   const formDialog = useRef(null);
+  const [editRow, setEditRow] = useState(null);
 
   const active = status === 'pending' ? 'pending' : role || 'all';
 
@@ -90,6 +92,7 @@ export default function AdminAkun() {
           <button className="btn-ghost btn-sm" onClick={() => act(r, 'reset', `Buat kata sandi sementara baru untuk ${r.nama}? Sesi aktifnya akan dikeluarkan.`, { title: 'Reset password?', ok: 'Ya, reset' })}>Reset password</button>
           {!diriSendiri && <button className="btn-ghost btn-sm" onClick={() => act(r, 'nonaktif', `Nonaktifkan akun ${r.nama}? Ia tidak bisa masuk sampai diaktifkan lagi.`, { title: 'Nonaktifkan akun?', ok: 'Ya, nonaktifkan' })}>Nonaktifkan</button>}
         </>}
+        <button className="btn-ghost btn-sm" onClick={() => setEditRow(r)}>Edit</button>
         {!diriSendiri && (
           <button className="flex size-8 items-center justify-center rounded-btn text-muted hover:bg-[#fee2e2] hover:text-bad" aria-label={`Hapus akun ${r.nama}`}
             onClick={() => act(r, 'hapus', `Akun ${r.nama} akan dihapus permanen dan tidak bisa masuk lagi.`, { title: 'Hapus akun ini?', ok: 'Ya, hapus' })}>
@@ -196,6 +199,8 @@ export default function AdminAkun() {
           </div>
         </form>
       </dialog>
+      <EditAkunDialog row={editRow} me={me} onClose={() => setEditRow(null)}
+        onSaved={(msg) => { setNotice(msg); setTemp(null); load(); }} />
       {dialog}
     </div>
   );

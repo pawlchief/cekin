@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   nama VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL,
   nim_nip VARCHAR(30) NULL COMMENT 'NIM / NIP / username admin',
+  username VARCHAR(30) NULL COMMENT 'Username pilihan sendiri (mahasiswa/dosen), bisa dipakai untuk login',
   password_hash VARCHAR(100) NOT NULL,
   role ENUM('admin','dosen','mahasiswa') NOT NULL,
   status ENUM('pending','aktif','ditolak','nonaktif') NOT NULL DEFAULT 'pending',
@@ -21,7 +22,8 @@ CREATE TABLE IF NOT EXISTS users (
   last_login_at DATETIME NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_users_email (email),
-  UNIQUE KEY uq_users_nim_nip (nim_nip)
+  UNIQUE KEY uq_users_nim_nip (nim_nip),
+  UNIQUE KEY uq_users_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- OTP lupa kata sandi
@@ -152,4 +154,13 @@ CREATE TABLE IF NOT EXISTS jadwal (
   INDEX idx_jadwal_hari_ruang (hari, ruang),
   CONSTRAINT fk_jadwal_kelas FOREIGN KEY (kelas_id)
     REFERENCES kelas(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS user_foto (
+  user_id INT UNSIGNED NOT NULL PRIMARY KEY,
+  mime VARCHAR(20) NOT NULL,
+  data MEDIUMBLOB NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_foto_user FOREIGN KEY (user_id)
+    REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -6,7 +6,7 @@ const esc = (s) =>
 module.exports = {
   esc,
   publicUser: (u) => ({
-    id: u.id, nama: u.nama, email: u.email, nim_nip: u.nim_nip, role: u.role, status: u.status,
+    id: u.id, nama: u.nama, email: u.email, nim_nip: u.nim_nip, username: u.username ?? null, role: u.role, status: u.status,
     no_hp: u.no_hp ?? null, program_studi: u.program_studi ?? null, angkatan: u.angkatan ?? null,
     departemen: u.departemen ?? null, jabatan: u.jabatan ?? null,
     last_login_at: u.last_login_at ?? null, created_at: u.created_at ?? null

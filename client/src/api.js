@@ -40,7 +40,26 @@ async function request(method, path, body, retry = true) {
   return data;
 }
 
+async function sendRaw(method, path, bytes, mime, retry = true) {
+  const res = await fetch('/api' + path, {
+    method,
+    headers: { Accept: 'application/json', 'Content-Type': mime, 'X-CSRF-Token': await getCsrf() },
+    credentials: 'same-origin',
+    body: bytes
+  });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 403 && data.code === 'CSRF' && retry) {
+    csrf = null;
+    return sendRaw(method, path, bytes, mime, false);
+  }
+  if (res.status === 401) onUnauthorized();
+  if (!res.ok) throw new ApiError(res.status, data);
+  return data;
+}
+
 export const api = {
+  upload: (p, bytes, mime) => sendRaw('PUT', p, bytes, mime),
+  
   get: (p) => request('GET', p),
   post: (p, b = {}) => request('POST', p, b),
   put: (p, b = {}) => request('PUT', p, b),

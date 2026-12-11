@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
-import { Alert, PageHead, useConfirm } from '../components/ui.jsx';
+import Icon from '../components/Icon.jsx';
+import { Alert, MobileHeader, PageHead, badgePersen, barKelas, useConfirm } from '../components/ui.jsx';
 
 const HARI_LABEL = {
   senin: 'Senin',
@@ -95,14 +96,16 @@ export default function KelasSaya() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHead title="Kelas Saya" sub="Kelas yang kamu ikuti" />
+    <div className="flex flex-col gap-3.5 lg:gap-6">
+      <MobileHeader title="Kelas Saya" sub={listKelas.length ? `${listKelas.length} kelas diikuti` : '0 kelas'}
+        right={listKelas.length === 0 && !loading ? null : <Link to="/gabung-kelas" aria-label="Gabung kelas baru" className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] bg-white/20 text-white"><Icon name="plus" size={16} /></Link>} />
+      <div className="hidden lg:block"><PageHead title="Kelas Saya" sub="Kelas yang kamu ikuti" /></div>
 
       {notice && <Alert type="ok">{notice}</Alert>}
       {error && <Alert>{error}</Alert>}
 
       {/* Banner Biru Horizontal: Gabung kelas baru (sesuai mockup) */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1d4ed8] via-[#1e40af] to-[#173696] px-6 py-5 text-white shadow-card">
+      <div className="relative hidden overflow-hidden rounded-2xl bg-gradient-to-r from-[#1d4ed8] via-[#1e40af] to-[#173696] px-6 py-5 text-white shadow-card">
         {/* Dekorasi lingkaran transparan lembut */}
         <span className="pointer-events-none absolute -bottom-14 right-32 h-40 w-40 rounded-full bg-white/10" />
         <span className="pointer-events-none absolute -top-12 right-12 h-32 w-32 rounded-full bg-white/5" />
@@ -140,8 +143,39 @@ export default function KelasSaya() {
         </div>
       </div>
 
+      {/* ===== Mobile (Figma M5): banner gabung + baris kelas ===== */}
+      <div className="flex flex-col gap-3.5 lg:hidden">
+        <Link to="/gabung-kelas" className={`items-center gap-2.5 rounded-[14px] border border-primary bg-soft p-3 ${!loading && listKelas.length === 0 ? 'hidden' : 'flex'}`}>
+          <Icon name="plus" size={20} className="text-primary" />
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block text-sm font-semibold text-primary">Gabung kelas baru</span>
+            <span className="block text-xs text-muted">Masukkan kode dari dosen</span>
+          </span>
+          <Icon name="right" size={16} className="text-primary" />
+        </Link>
+        {loading ? (
+          <p className="py-6 text-center text-sm text-muted">Memuat daftar kelas yang diikuti...</p>
+        ) : listKelas.length === 0 ? (
+          <div className="flex flex-col items-center px-2 pt-[188px] text-center">
+            <span className="flex size-[100px] items-center justify-center rounded-full bg-gradient-to-br from-soft to-[#dbe7ff] text-primary"><Icon name="book" size={40} /></span>
+            <h2 className="mt-4 text-lg font-bold">Belum ada kelas</h2>
+            <p className="mt-2 max-w-[260px] text-[13px] leading-[18px] text-muted">Gabung kelas pakai kode dari dosenmu untuk mulai presensi.</p>
+            <Link to="/gabung-kelas" className="btn-primary mt-3.5 w-full !py-3"><Icon name="plus" size={16} /> Gabung kelas</Link>
+          </div>
+        ) : listKelas.map((kls) => (
+          <Link key={kls.id} to={`/kelas/${kls.id}/presensi`} className="flex items-center gap-3 rounded-[14px] border border-line bg-white p-3">
+            <span className={`h-[38px] w-1.5 shrink-0 rounded-full ${barKelas(kls.id)}`} />
+            <span className="min-w-0 flex-1 leading-tight">
+              <span className="block truncate text-sm font-semibold">{kls.nama_mk}</span>
+              <span className="mt-0.5 block truncate text-xs text-muted">Kelas {kls.nama_kelas} · {kls.nama_dosen}</span>
+            </span>
+            <span className={badgePersen(kls.persen)}>{kls.persen == null ? '—' : `${kls.persen}%`}</span>
+          </Link>
+        ))}
+      </div>
+
       {/* Bagian Bawah: Kelas diikuti */}
-      <div className="space-y-4">
+      <div className="hidden space-y-4 lg:block">
         <div className="flex items-center justify-between">
           <h2 className="text-base font-bold text-ink">Kelas diikuti</h2>
           <span className="text-xs font-medium text-muted">

@@ -42,7 +42,10 @@ router.get('/diikuti', requireRole('mahasiswa'), async (req, res) => {
        TIME_FORMAT(j.jam_mulai, '%H:%i') AS jam_mulai,
        TIME_FORMAT(j.jam_selesai, '%H:%i') AS jam_selesai,
        j.ruang,
-       (SELECT COUNT(*) FROM kelas_mahasiswa km2 WHERE km2.kelas_id = k.id) AS jumlah_peserta
+       (SELECT COUNT(*) FROM kelas_mahasiswa km2 WHERE km2.kelas_id = k.id) AS jumlah_peserta,
+       (SELECT COUNT(*) FROM sesi_pertemuan s WHERE s.kelas_id = k.id AND s.tanggal <= CURDATE()) AS jml_sesi,
+       (SELECT COUNT(*) FROM presensi p JOIN sesi_pertemuan s ON s.id = p.sesi_id
+         WHERE s.kelas_id = k.id AND s.tanggal <= CURDATE() AND p.mahasiswa_id = km.mahasiswa_id AND p.status = 'hadir') AS jml_hadir
      FROM kelas_mahasiswa km
      JOIN kelas k ON k.id = km.kelas_id
      JOIN mata_kuliah mk ON mk.id = k.mata_kuliah_id
@@ -53,7 +56,12 @@ router.get('/diikuti', requireRole('mahasiswa'), async (req, res) => {
     [req.user.id]
   );
 
-  res.json({ data: rows });
+  // persen = hadir / pertemuan yang sudah lewat (null kalau belum ada pertemuan)
+  const data = rows.map(({ jml_sesi, jml_hadir, ...r }) => ({
+    ...r,
+    persen: jml_sesi > 0 ? Math.round((jml_hadir / jml_sesi) * 1000) / 10 : null
+  }));
+  res.json({ data });
 });
 
 // GET /api/kelas/cari/:kode -> Preview & validasi kode kelas sebelum mahasiswa bergabung (#24, #25)

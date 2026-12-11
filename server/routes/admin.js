@@ -2,6 +2,7 @@ const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const { q, one } = require('../config/db');
 const V = require('../lib/validate');
+const { identitasDipakai } = require('../lib/identitas');
 const { tempPassword } = require('../lib/helpers');
 const { killUserSessions } = require('../lib/sessions');
 const { requireRole } = require('../middleware/auth');
@@ -21,12 +22,12 @@ router.get('/akun', async (req, res) => {
   if (status) { where.push('status = ?'); params.push(status); }
   if (role) { where.push('role = ?'); params.push(role); }
   if (cari) {
-    where.push('(nama LIKE ? OR email LIKE ? OR nim_nip LIKE ?)');
+    where.push('(nama LIKE ? OR email LIKE ? OR nim_nip LIKE ? OR username LIKE ?)');
     const like = `%${cari.replace(/[%_\\]/g, '\\$&')}%`;
     params.push(like, like, like);
   }
   const rows = await q(
-    `SELECT id, nama, email, nim_nip, role, status, created_at FROM users
+    `SELECT id, nama, email, nim_nip, username, role, status, created_at FROM users
       ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
       ORDER BY (status = 'pending') DESC, created_at DESC LIMIT 200`,
     params
@@ -42,15 +43,16 @@ router.post('/akun', async (req, res) => {
   const nama = V.str(b.nama, { min: 2, max: 100 });
   const email = V.email(b.email);
   const role = V.oneOf(b.role, ROLES);
-  const nimNip = b.nim_nip ? V.nimNip(b.nim_nip) : null;
+  const nimNip = V.nimNip(b.nim_nip);
   const pwErr = V.passwordError(b.password);
   if (!nama) errors.push('Nama wajib diisi (2-100 karakter).');
   if (!email) errors.push('Format email tidak valid.');
   if (!role) errors.push('Peran tidak valid.');
-  if (b.nim_nip && !nimNip) errors.push('NIM/NIP hanya boleh huruf, angka, titik, strip.');
+  if (!nimNip) errors.push('NIM/NIP/username wajib diisi (3-30 karakter: huruf, angka, titik, strip). Dipakai untuk masuk.');
   if (pwErr) errors.push(pwErr);
   if (errors.length) return res.status(400).json({ errors });
 
+  if (nimNip && (await identitasDipakai(nimNip))) return res.status(409).json({ errors: ['NIM/NIP sudah terdaftar.'] });
   try {
     await q('INSERT INTO users (nama, email, nim_nip, password_hash, role, status) VALUES (?, ?, ?, ?, ?, ?)', [nama, email, nimNip, await bcrypt.hash(b.password, 12), role, 'aktif']);
   } catch (e) {
@@ -66,6 +68,56 @@ async function target(req, res) {
   if (!u) { res.status(404).json({ error: 'Akun tidak ditemukan.' }); return null; }
   return u;
 }
+
+// Perbaiki NIM/NIP (atau username admin) dan peran akun. Hanya administrator yang bisa mengubah dua hal ini.
+// Username mahasiswa/dosen diganti pemiliknya sendiri lewat halaman Profil.
+router.put('/akun/:id', async (req, res) => {
+  const id = V.int(req.params.id, { min: 1 });
+  const u = id && (await one('SELECT id, nama, role, nim_nip FROM users WHERE id = ?', [id]));
+  if (!u) return res.status(404).json({ error: 'Akun tidak ditemukan.' });
+
+  const b = req.body;
+  const errors = [];
+  let nimNip = u.nim_nip;
+  let role = u.role;
+  if (b.nim_nip !== undefined) {
+    const v = V.nimNip(b.nim_nip);
+    if (!v) errors.push('NIM/NIP wajib diisi (3-30 karakter: huruf, angka, titik, strip).');
+    else nimNip = v;
+  }
+  if (b.role !== undefined) {
+    const r = V.oneOf(b.role, ['admin', 'dosen', 'mahasiswa']);
+    if (!r) errors.push('Peran tidak valid.');
+    else role = r;
+  }
+  const nimBerubah = nimNip !== u.nim_nip;
+  const roleBerubah = role !== u.role;
+
+  if (!errors.length && !nimBerubah && !roleBerubah) return res.json({ message: 'Tidak ada yang diubah.' });
+  if (roleBerubah && u.id === req.user.id) errors.push('Kamu tidak bisa mengubah peranmu sendiri.');
+  if (!errors.length && nimBerubah && (await identitasDipakai(nimNip, u.id))) errors.push('NIM/NIP sudah dipakai akun lain.');
+
+  // Peran tidak boleh diubah kalau akun sudah punya data yang bergantung pada perannya.
+  if (!errors.length && roleBerubah) {
+    const punyaData = u.role === 'dosen'
+      ? await one('SELECT 1 AS ada FROM mata_kuliah WHERE dosen_id = ? LIMIT 1', [u.id])
+      : u.role === 'mahasiswa'
+        ? (await one('SELECT 1 AS ada FROM kelas_mahasiswa WHERE mahasiswa_id = ? LIMIT 1', [u.id]))
+          || (await one('SELECT 1 AS ada FROM presensi WHERE mahasiswa_id = ? LIMIT 1', [u.id]))
+        : null;
+    if (punyaData) errors.push(`Peran tidak bisa diubah karena akun ini sudah punya data sebagai ${u.role === 'dosen' ? 'dosen (mata kuliah/kelas)' : 'mahasiswa (kelas/presensi)'}.`);
+  }
+  if (errors.length) return res.status(400).json({ errors });
+
+  try {
+    await q('UPDATE users SET nim_nip = ?, role = ? WHERE id = ?', [nimNip, role, u.id]);
+  } catch (e) {
+    if (e.code === 'ER_DUP_ENTRY') return res.status(409).json({ errors: ['NIM/NIP sudah dipakai akun lain.'] });
+    throw e;
+  }
+  await killUserSessions(u.id, u.id === req.user.id ? req.sessionID : ''); // masuk ulang agar peran/identitas baru dipakai
+  res.json({ message: `Data akun ${u.nama} diperbarui.${u.id === req.user.id ? '' : ' Akun tersebut perlu masuk kembali.'}` });
+});
 
 router.post('/akun/:id/setuju', async (req, res) => {
   const u = await target(req, res); if (!u) return;

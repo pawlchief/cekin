@@ -1,10 +1,10 @@
-
 const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const { pool, q, one } = require('../config/db');
 const { USER_COLS } = require('../middleware/auth');
 const V = require('../lib/validate');
+const { identitasDipakai } = require('../lib/identitas');
 const { publicUser, newCsrf, sha256 } = require('../lib/helpers');
 const { killUserSessions } = require('../lib/sessions');
 const { sendResetOtpEmail } = require('../lib/mailer');
@@ -91,8 +91,8 @@ router.post('/login', loginLimiter, async (req, res) => {
   }
 
   const u = await one(
-    'SELECT * FROM users WHERE email = ? OR nim_nip = ? LIMIT 1',
-    [ident.toLowerCase(), ident]
+    'SELECT * FROM users WHERE nim_nip = ? OR username = ? LIMIT 1',
+    [ident, ident]
   );
 
   const match = await bcrypt.compare(
@@ -200,6 +200,10 @@ router.post('/register', registerLimiter, async (req, res) => {
 
   if (errors.length) {
     return res.status(400).json({ errors });
+  }
+
+  if (await identitasDipakai(nimNip)) {
+    return res.status(409).json({ errors: ['NIM/NIP sudah terdaftar.'] });
   }
 
   try {

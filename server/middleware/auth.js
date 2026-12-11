@@ -1,6 +1,6 @@
 const { one } = require('../config/db');
 
-const USER_COLS = 'id, nama, email, nim_nip, role, status, no_hp, program_studi, angkatan, departemen, jabatan, last_login_at, created_at';
+const USER_COLS = 'id, nama, email, nim_nip, username, role, status, no_hp, program_studi, angkatan, departemen, jabatan, last_login_at, created_at';
 
 // Muat user dari database di setiap request, supaya akun yang dihapus,
 // ditolak, atau diubah admin langsung kehilangan akses.

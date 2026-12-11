@@ -40,15 +40,15 @@ export default function Register() {
   );
 
   return (
-    <AuthShell variant="compact">
+    <AuthShell variant="compact" mobileTitle="Buat akun baru" pendingView={!!done}>
       {done ? (
         <Pending data={done} />
       ) : (
-        <div className="card p-6 sm:p-9">
-          <h1 className="text-[26px] font-bold leading-tight">Buat akun baru</h1>
-          <p className="mt-2 text-sm text-muted">Pilih peran, lalu isi data diri.</p>
-          <div className="mt-3.5"><ErrorList errors={errors} /></div>
-          <form onSubmit={submit} className="mt-3.5 space-y-3.5">
+        <div className="lg:card lg:p-9">
+          <h1 className="hidden text-[26px] font-bold leading-tight lg:block">Buat akun baru</h1>
+          <p className="mt-2 hidden text-sm text-muted lg:block">Pilih peran, lalu isi data diri.</p>
+          <div className="mt-0 empty:hidden lg:mt-3.5"><ErrorList errors={errors} /></div>
+          <form onSubmit={submit} className="space-y-3 lg:mt-3.5 lg:space-y-3.5">
             <div className="flex gap-2.5" role="radiogroup" aria-label="Daftar sebagai">{peran('mahasiswa', 'Mahasiswa', 'user')}{peran('dosen', 'Dosen', 'book')}</div>
             <Field label="Nama lengkap" id="nama"><input id="nama" className="input" required maxLength={100} autoComplete="name" value={f.nama} onChange={set('nama')} /></Field>
             <Field label={f.role === 'dosen' ? 'NIP' : 'NIM'} id="nim"><input id="nim" className="input" required maxLength={30} value={f.nim_nip} onChange={set('nim_nip')} /></Field>
@@ -58,11 +58,11 @@ export default function Register() {
             </Field>
             <div className="flex items-start gap-2.5 rounded-btn bg-soft p-3 text-xs text-muted">
               <Icon name="clock" className="mt-0.5 text-primary" />
-              <p>Akun dosen perlu disetujui administrator sebelum bisa digunakan.</p>
+              <p><span className="lg:hidden">Akun dosen perlu disetujui admin.</span><span className="hidden lg:inline">Akun dosen perlu disetujui administrator sebelum bisa digunakan.</span></p>
             </div>
             <button className="btn-primary w-full !py-3.5" disabled={busy}>{busy ? 'Memproses...' : 'Daftar'}</button>
           </form>
-          <p className="mt-3.5 text-center text-[13px] text-muted">
+          <p className="mt-3 text-center text-[13px] text-muted lg:mt-3.5">
             Sudah punya akun? <Link className="font-semibold text-primary hover:underline" to="/login">Masuk</Link>
           </p>
         </div>

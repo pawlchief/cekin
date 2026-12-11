@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import Icon from '../components/Icon.jsx';
-import { Alert, Avatar, Deco, PageHead } from '../components/ui.jsx';
+import { Alert, Avatar, Deco, MobileHeader, PageHead } from '../components/ui.jsx';
 import { namaFile, unduhCsv } from '../ekspor.js';
 import { tahunAjaranSekarang } from '../kelasUtil.js';
 
@@ -12,8 +12,8 @@ const aman = (n, batas) => n != null && n >= batas;
 
 export function Bar({ nilai, batas }) {
   return (
-    <div className="h-2 w-full overflow-hidden rounded-full bg-line" role="img" aria-label={`Kehadiran ${pct(nilai)}`}>
-      <div className={`h-full rounded-full ${aman(nilai, batas) ? 'bg-primary' : 'bg-gradient-to-r from-[#fbbf24] to-[#d97706]'}`} style={{ width: `${nilai ?? 0}%` }} />
+    <div className="h-2 w-full overflow-hidden rounded-full bg-[#e8eefb]" role="img" aria-label={`Kehadiran ${pct(nilai)}`}>
+      <div className={`h-full rounded-full ${aman(nilai, batas) ? 'bg-gradient-to-r from-[#2563eb] to-[#3b82f6]' : 'bg-gradient-to-r from-[#fbbf24] to-[#d97706]'}`} style={{ width: `${nilai ?? 0}%` }} />
     </div>
   );
 }
@@ -52,12 +52,48 @@ function RekapMahasiswa() {
 
   return (
     <>
-      <PageHead title="Rekap Kehadiran" sub="Persentase kehadiran pribadi per mata kuliah" />
+      <MobileHeader className="!mb-5 !pb-9" title="Rekap Kehadiran" sub={data.length > 0 ? `${hadir} dari ${total} pertemuan` : 'Persentase kehadiran pribadi per mata kuliah'}>
+        {data.length > 0 && <p className="mt-3 text-[44px] font-bold leading-[44px] text-white">{pct(persen)}</p>}
+      </MobileHeader>
+      <div className="hidden lg:block"><PageHead title="Rekap Kehadiran" sub="Persentase kehadiran pribadi per mata kuliah" /></div>
       {error && <Alert>{error}</Alert>}
       {!res && !error && <p className="text-sm text-muted">Memuat...</p>}
       {res && data.length === 0 && <Empty>Belum ada data kehadiran. Gabung ke kelas dulu, lalu rekapnya muncul di sini.</Empty>}
+
+      {/* Mobile (Figma M8) */}
       {data.length > 0 && (
-        <div className="flex flex-col gap-[18px]">
+        <div className="flex flex-col gap-4 lg:hidden">
+          {data.map((k) => (
+            <section key={k.id} className="rounded-2xl border border-line bg-white p-3.5 shadow-lift">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 leading-tight">
+                  <h3 className="truncate text-[15px] font-semibold leading-[18px]">{k.nama_mk}</h3>
+                  <p className="text-[11px] leading-3 text-muted">Kelas {k.nama_kelas}</p>
+                </div>
+                <Status nilai={k.persen} batas={batas} />
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-[13px] leading-4">
+                <span className="font-medium">Kehadiran</span>
+                <span className={`font-bold ${k.persen != null && k.persen < batas ? 'text-[#b45309]' : ''}`}>{pct(k.persen)}</span>
+              </div>
+              <div className="mt-1"><Bar nilai={k.persen} batas={batas} /></div>
+            </section>
+          ))}
+          {rendah.map((k) => (
+            <div key={k.id} role="alert" className="-mt-1 flex items-center gap-2.5 rounded-xl bg-[#fef3c7] px-4 py-3 text-[13px] leading-4 text-[#b45309]">
+              <Icon name="warn" size={16} />
+              <p>{k.nama_mk} di bawah batas {batas}%</p>
+            </div>
+          ))}
+          <Link to="/riwayat" className="flex items-center gap-2.5 rounded-[14px] border border-line bg-white p-3.5 text-sm font-semibold">
+            <Icon name="clock" size={18} className="text-primary" />
+            <span className="flex-1">Lihat riwayat presensi</span>
+            <Icon name="right" size={16} className="text-muted" />
+          </Link>
+        </div>
+      )}
+      {data.length > 0 && (
+        <div className="hidden flex-col gap-[18px] lg:flex">
           <section className="relative flex flex-wrap items-center justify-between gap-5 overflow-hidden rounded-[20px] bg-gradient-to-b from-primary to-royal p-6 text-white shadow-card sm:p-7">
             <Deco className="-right-[60px] -top-[70px] size-[250px]" />
             <Deco className="right-[70px] top-[30px] size-[190px]" />

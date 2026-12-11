@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import Icon from '../components/Icon.jsx';
-import { Deco, PageHead } from '../components/ui.jsx';
+import { Deco, MobileHeader, PageHead } from '../components/ui.jsx';
 
 const HARI_LABEL = {
   senin: 'Senin',
@@ -113,7 +113,7 @@ export default function GabungKelas() {
     inputRefs.current[nextFocus]?.focus();
 
     const kodeLengkap = next.join('');
-    if (kodeLengkap.length === 6 && window.innerWidth < 768) {
+    if (kodeLengkap.length === 6 && window.innerWidth < 1024) {
       jalankanPencarian(kodeLengkap);
     }
   }
@@ -145,7 +145,7 @@ export default function GabungKelas() {
     setChars(next);
     inputRefs.current[Math.min(pasted.length, 5)]?.focus();
 
-    if (pasted.length === 6 && window.innerWidth < 768) {
+    if (pasted.length === 6 && window.innerWidth < 1024) {
       jalankanPencarian(pasted);
     }
   }
@@ -189,227 +189,111 @@ export default function GabungKelas() {
     inputRefs.current[0]?.focus();
   }
 
+  const infoStatus = HASIL_CARDS.find((h) => h.key === activeStatus);
+
   return (
-    <div className="flex flex-col gap-[22px]">
-      {/* ================= HEADER MOBILE (Figma M5) ================= */}
-      <div className="relative -mx-4 -mt-4 overflow-hidden rounded-b-[28px] bg-gradient-to-br from-[#1d4ed8] via-[#2563eb] to-[#1e40af] px-5 pb-7 pt-5 text-white shadow-card md:hidden">
-        <Deco className="-right-10 -top-10 size-44" />
-        <Deco className="-bottom-14 left-6 size-36" />
-
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="relative z-10 inline-flex items-center gap-2 text-sm font-semibold text-white/95 hover:text-white"
-        >
-          <span aria-hidden="true" className="text-lg leading-none">&larr;</span>
-          <span>Gabung Kelas</span>
-        </button>
-
-        <h1 className="relative z-10 mt-4 text-2xl font-bold tracking-tight">
-          Masukkan kode kelas
-        </h1>
-        <p className="relative z-10 mt-1 text-xs text-blue-100">
-          Kode dari dosenmu, 6 karakter huruf dan angka.
-        </p>
-      </div>
+    <div className="flex flex-col gap-3.5 lg:gap-[22px]">
+      {/* ================= HEADER MOBILE (Figma M7) ================= */}
+      <MobileHeader title="Gabung Kelas" titleClass="text-lg leading-[22px]" back="/kelas-saya" sub="Masukkan kode dari dosenmu" />
 
       {/* ================= HEADER DESKTOP (Figma 20) ================= */}
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <PageHead title="Gabung Kelas" sub="Masukkan kode kelas dari dosenmu" />
       </div>
 
-      {/* ================= KONTEN UTAMA ================= */}
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_360px]">
-        {/* Kolom Kiri: Form Input 6 Kotak + Preview Kelas */}
-        <div className="md:rounded-2xl md:border md:border-line md:bg-white md:p-6 md:shadow-card">
-          <form onSubmit={handleSubmitCari}>
-            <h2 className="text-[15px] font-bold text-ink md:text-base">Kode kelas</h2>
-            <p className="mt-1 hidden text-xs text-muted md:block">
-              Kode terdiri dari 6 karakter huruf dan angka.
-            </p>
+      <div className="grid items-start gap-3.5 lg:grid-cols-[1fr_360px] lg:gap-6">
+        <div className="flex flex-col gap-3.5 lg:rounded-2xl lg:border lg:border-line lg:bg-white lg:p-6 lg:shadow-card">
+          <form onSubmit={handleSubmitCari} className="rounded-[20px] border border-line bg-white p-[18px] shadow-card lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-ink lg:text-base">Kode kelas</h2>
+              {(kodeGabungan.length > 0 || kelasDitemukan) && (
+                <button type="button" onClick={resetForm} className="text-xs font-semibold text-primary lg:hidden">Reset</button>
+              )}
+            </div>
+            <p className="mt-1 hidden text-xs text-muted lg:block">Kode terdiri dari 6 karakter huruf dan angka.</p>
 
-            {/* 6 Kotak Input Karakter */}
-            <div
-              className="mt-3.5 grid grid-cols-6 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-3 md:mt-4"
-              onPaste={handlePaste}
-            >
+            <div className="mt-3 grid grid-cols-6 gap-2 lg:mt-4 lg:flex lg:flex-wrap lg:items-center lg:gap-3" onPaste={handlePaste}>
               {chars.map((char, idx) => (
                 <input
                   key={idx}
                   ref={(el) => (inputRefs.current[idx] = el)}
                   type="text"
                   inputMode="text"
+                  autoCapitalize="characters"
                   maxLength={6}
                   value={char}
                   onChange={(e) => handleChange(idx, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(idx, e)}
                   aria-label={`Karakter kode ke-${idx + 1}`}
-                  className="aspect-square w-full rounded-xl border border-line bg-white text-center font-mono text-xl font-bold uppercase text-ink shadow-sm transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 sm:text-2xl md:aspect-auto md:h-14 md:w-14 md:border-2 md:border-[#bfdbfe] md:text-primary md:shadow-none"
+                  className="h-[50px] w-full min-w-0 rounded-[10px] border border-primary bg-soft text-center font-mono text-xl font-bold uppercase text-primary transition focus:outline-none focus:ring-2 focus:ring-primary/25 lg:size-14 lg:rounded-xl lg:border-2 lg:border-[#bfdbfe] lg:bg-white lg:text-2xl"
                 />
               ))}
             </div>
 
-            <p className="mt-2.5 text-xs text-muted md:hidden">
-              Kode terdiri dari 6 karakter huruf dan angka.
-            </p>
-
-            {/* Tombol Cari Kelas */}
-            <div className={`mt-5 flex flex-wrap items-center gap-2.5 ${kelasDitemukan ? 'hidden md:flex' : 'flex'}`}>
-              <button
-                type="submit"
-                disabled={searching || kodeGabungan.length < 6}
-                className="btn-primary w-full !px-5 md:w-auto"
-              >
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 lg:mt-5">
+              <button type="submit" disabled={searching || kodeGabungan.length < 6} className="btn-primary w-full !py-3 lg:w-auto lg:!px-5">
                 <Icon name="search" />
                 {searching ? 'Mencari...' : 'Cari kelas'}
               </button>
-
               {(kodeGabungan.length > 0 || kelasDitemukan) && (
-                <button type="button" onClick={resetForm} className="btn-ghost !py-2.5">
-                  Reset
-                </button>
+                <button type="button" onClick={resetForm} className="btn-ghost hidden !py-2.5 lg:inline-flex">Reset</button>
               )}
             </div>
           </form>
 
-          {/* ================= PREVIEW KELAS DITEMUKAN ================= */}
+          {/* ================= KELAS DITEMUKAN (mobile + desktop) ================= */}
           {kelasDitemukan && (
-            <div className="mt-5 md:mt-6 md:border-t md:border-line md:pt-5">
-              {/* VERSI MOBILE (Figma M5) */}
-              <div className="space-y-4 md:hidden">
-                <div className="rounded-2xl border border-line bg-white p-4 shadow-card">
-                  <p className="text-xs font-bold text-ok">Kelas ditemukan</p>
-                  <p className="mt-1 text-xs font-medium text-muted">
-                    {kelasDitemukan.kode_mk} · {kelasDitemukan.sks} SKS
-                  </p>
-                  <h3 className="mt-1 text-base font-bold text-ink">
-                    {kelasDitemukan.nama_mk} · Kelas {kelasDitemukan.nama_kelas}
-                  </h3>
-                  <p className="mt-1 text-xs text-muted">
+            <div className="lg:border-t lg:border-line lg:pt-5">
+              <p className="mb-2.5 hidden text-xs font-semibold text-muted lg:block">Kelas ditemukan</p>
+              <div className="relative flex flex-col gap-3.5 overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-royal p-4 text-white shadow-card lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:p-5">
+                <Deco className="-right-[55px] -top-[50px] size-[150px]" />
+                <div className="relative">
+                  <p className="text-[11px] font-semibold tracking-wide text-pale">{kelasDitemukan.kode_mk} · {kelasDitemukan.sks} SKS</p>
+                  <h3 className="mt-1 text-lg font-bold">{kelasDitemukan.nama_mk} · Kelas {kelasDitemukan.nama_kelas}</h3>
+                  <p className="mt-1 text-xs text-mist">
                     {kelasDitemukan.nama_dosen} · {kelasDitemukan.jumlah_peserta} peserta
-                    {kelasDitemukan.hari
-                      ? ` · ${HARI_LABEL[kelasDitemukan.hari] || kelasDitemukan.hari} ${kelasDitemukan.jam_mulai}`
-                      : ''}
+                    {kelasDitemukan.hari ? ` · ${HARI_LABEL[kelasDitemukan.hari] || kelasDitemukan.hari} ${kelasDitemukan.jam_mulai}` : ''}
                   </p>
                 </div>
-
-                {kelasDitemukan.sudah_terdaftar ? (
-                  <Link to="/kelas-saya" className="btn-primary w-full py-3.5 text-center">
-                    Lihat di Kelas Saya
-                  </Link>
-                ) : !kelasDitemukan.is_pendaftaran_buka ? (
-                  <button type="button" disabled className="btn-ghost w-full py-3.5 opacity-70">
-                    Pendaftaran Ditutup
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={joining}
-                    onClick={gabungKelas}
-                    className="btn-primary w-full py-3.5 font-bold"
-                  >
-                    {joining ? 'Memproses...' : 'Gabung kelas ini'}
-                  </button>
-                )}
-              </div>
-
-              {/* VERSI DESKTOP (Figma 20) */}
-              <div className="hidden md:block">
-                <p className="text-xs font-semibold text-muted">Kelas ditemukan</p>
-
-                <div className="relative mt-2.5 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#1d4ed8] via-[#2563eb] to-[#1e40af] p-5 text-white shadow-card">
-                  <Deco className="-bottom-12 right-24 size-36" />
-
-                  <div className="relative z-10">
-                    <p className="text-xs font-semibold tracking-wider text-blue-200 uppercase">
-                      {kelasDitemukan.kode_mk} · {kelasDitemukan.sks} SKS
-                    </p>
-                    <h3 className="mt-1 text-lg font-bold">
-                      {kelasDitemukan.nama_mk} · Kelas {kelasDitemukan.nama_kelas}
-                    </h3>
-                    <p className="mt-1 text-xs text-blue-100">
-                      {kelasDitemukan.nama_dosen} · {kelasDitemukan.jumlah_peserta} peserta
-                      {kelasDitemukan.hari
-                        ? ` · ${HARI_LABEL[kelasDitemukan.hari] || kelasDitemukan.hari} ${kelasDitemukan.jam_mulai}`
-                        : ''}
-                    </p>
-                  </div>
-
-                  <div className="relative z-10 shrink-0">
-                    {kelasDitemukan.sudah_terdaftar ? (
-                      <Link to="/kelas-saya" className="btn-white !py-2.5">
-                        Lihat di Kelas Saya
-                      </Link>
-                    ) : !kelasDitemukan.is_pendaftaran_buka ? (
-                      <button type="button" disabled className="btn-white !py-2.5 opacity-70">
-                        Pendaftaran Ditutup
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={joining}
-                        onClick={gabungKelas}
-                        className="btn-white !py-2.5 font-bold"
-                      >
-                        {joining ? 'Memproses...' : 'Gabung kelas ini'}
-                      </button>
-                    )}
-                  </div>
+                <div className="relative shrink-0">
+                  {kelasDitemukan.sudah_terdaftar ? (
+                    <Link to="/kelas-saya" className="btn-white w-full !py-3 lg:w-auto lg:!py-2.5">Lihat di Kelas Saya</Link>
+                  ) : !kelasDitemukan.is_pendaftaran_buka ? (
+                    <button type="button" disabled className="btn-white w-full !py-3 opacity-70 lg:w-auto lg:!py-2.5">Pendaftaran Ditutup</button>
+                  ) : (
+                    <button type="button" disabled={joining} onClick={gabungKelas} className="btn-white w-full !py-3 font-bold lg:w-auto lg:!py-2.5">
+                      {joining ? 'Memproses...' : 'Gabung kelas ini'}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Feedback Status di Mobile saat error / berhasil */}
-          {activeStatus && statusMessage && (
-            <div className="mt-4 md:hidden">
-              {(() => {
-                const info = HASIL_CARDS.find((h) => h.key === activeStatus);
-                if (!info) return null;
-                return (
-                  <div className={`flex items-start gap-3 rounded-xl border p-3.5 ${info.bg}`}>
-                    <span className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full ${info.iconBg}`}>
-                      <Icon name={info.icon} size={13} />
-                    </span>
-                    <div>
-                      <p className={`text-xs font-bold ${info.titleCls}`}>{info.title}</p>
-                      <p className="mt-0.5 text-xs text-ink/80">{statusMessage}</p>
-                    </div>
-                  </div>
-                );
-              })()}
+          {/* Pesan status (mobile): satu baris berwarna seperti Figma */}
+          {infoStatus && statusMessage && (
+            <div className={`flex items-center gap-2.5 rounded-xl p-3.5 text-[13px] font-medium lg:hidden ${infoStatus.bg} ${infoStatus.titleCls}`} role={activeStatus === 'JOINED' ? 'status' : 'alert'}>
+              <Icon name={infoStatus.icon} size={16} />
+              <span>{statusMessage}</span>
             </div>
           )}
         </div>
 
         {/* ================= PANEL KANAN: KEMUNGKINAN HASIL (Desktop) ================= */}
-        <div className="hidden rounded-2xl border border-line bg-white p-6 shadow-card md:block">
+        <div className="hidden rounded-2xl border border-line bg-white p-6 shadow-card lg:block">
           <h2 className="text-base font-bold text-ink">Kemungkinan hasil</h2>
           <div className="mt-4 space-y-3">
             {HASIL_CARDS.map((item) => {
               const isCurrent = activeStatus === item.key;
               const isDimmed = activeStatus && !isCurrent;
               return (
-                <div
-                  key={item.key}
-                  className={`flex items-start gap-3 rounded-xl border p-3.5 transition-all ${item.bg} ${
-                    isCurrent
-                      ? 'ring-2 ring-primary ring-offset-1'
-                      : isDimmed
-                        ? 'opacity-45'
-                        : 'opacity-95'
-                  }`}
-                >
-                  <span
-                    className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full ${item.iconBg}`}
-                  >
+                <div key={item.key} className={`flex items-start gap-3 rounded-xl border p-3.5 transition-all ${item.bg} ${isCurrent ? 'ring-2 ring-primary ring-offset-1' : isDimmed ? 'opacity-45' : 'opacity-95'}`}>
+                  <span className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full ${item.iconBg}`}>
                     <Icon name={item.icon} size={13} />
                   </span>
                   <div className="min-w-0">
                     <p className={`text-xs font-bold ${item.titleCls}`}>{item.title}</p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-ink/80">
-                      {isCurrent && statusMessage ? statusMessage : item.defaultDesc}
-                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-ink/80">{isCurrent && statusMessage ? statusMessage : item.defaultDesc}</p>
                   </div>
                 </div>
               );

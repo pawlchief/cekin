@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
 import Icon from '../components/Icon.jsx';
-import { Alert, Deco, PageHead } from '../components/ui.jsx';
+import { Alert, Deco, MobileHeader, PageHead } from '../components/ui.jsx';
 import { STATUS_BADGE, STATUS_LABEL, STATUS_PILIHAN, hariTanggal, hariTanggalPendek, jam, persen } from '../presensi.js';
 
 const OPSI = ['hadir', 'izin', 'sakit'];
@@ -24,8 +24,8 @@ function KartuStatus({ icon, tint, color, badge, badgeCls, judul, teks, tombol }
 function FormPresensi({ sesi, pilihan, setPilihan, kirim, sibuk }) {
   const rentang = sesi.jam_mulai && sesi.jam_selesai ? `${sesi.jam_mulai} – ${sesi.jam_selesai}` : null;
   return (
-    <section className="overflow-hidden rounded-[20px] border border-line bg-white shadow-card">
-      <div className="relative flex flex-col gap-1.5 overflow-hidden bg-gradient-to-br from-ok to-[#0f766e] p-6">
+    <section className="lg:overflow-hidden lg:rounded-[20px] lg:border lg:border-line lg:bg-white lg:shadow-card">
+      <div className="relative hidden flex-col gap-1.5 overflow-hidden bg-gradient-to-br from-ok to-[#0f766e] p-6 lg:flex">
         <Deco className="-top-[60px] right-0 size-[200px] sm:right-[20px]" />
         <Deco className="right-[60px] top-[30px] size-[120px]" />
         <span className="relative w-fit rounded-full bg-white/[0.22] px-2.5 py-1 text-xs font-semibold text-white">Sesi dibuka</span>
@@ -35,9 +35,9 @@ function FormPresensi({ sesi, pilihan, setPilihan, kirim, sibuk }) {
         </p>
       </div>
 
-      <div className="flex flex-col gap-3.5 p-6">
-        <p id="lbl-status" className="text-sm font-semibold">Status kehadiran</p>
-        <div role="radiogroup" aria-labelledby="lbl-status" className="grid gap-3 sm:grid-cols-3">
+      <div className="flex flex-col gap-3.5 lg:p-6">
+        <p id="lbl-status" className="mt-1.5 text-sm font-semibold lg:mt-0">Status kehadiran</p>
+        <div role="radiogroup" aria-labelledby="lbl-status" className="grid gap-3.5 sm:grid-cols-3 lg:gap-3">
           {OPSI.map((st) => {
             const aktif = pilihan === st;
             const warna = STATUS_PILIHAN[st];
@@ -161,11 +161,24 @@ export default function IsiPresensi() {
   }
 
   const sub = res ? `${res.kelas.nama_mk} · Kelas ${res.kelas.nama_kelas}` : 'Memuat...';
+  const terbuka = !!res?.sesi && !res.sesi.presensi && !['belum_dibuka', 'ditutup'].includes(res.sesi.status_sesi);
 
   return (
-    <div className="flex flex-col gap-[22px]">
-      <Link to="/kelas-saya" className="text-sm font-semibold text-primary lg:hidden">← Kelas Saya</Link>
-      <PageHead title="Isi Presensi" sub={sub} />
+    <div className="flex flex-col gap-3.5 lg:gap-[22px]">
+      <MobileHeader tone="hijau" back="/kelas-saya" title="Isi Presensi" titleClass="text-lg leading-[22px]" className="!rounded-b-[28px] !pb-[34px]">
+        {res && (
+          <div className="mt-3.5 flex flex-col items-start gap-1.5">
+            {terbuka && <span className="rounded-full bg-white/[0.22] px-2.5 py-1 text-xs font-semibold leading-4 text-white">Sesi dibuka</span>}
+            <p className="text-[22px] font-bold leading-7 text-white">{sub}</p>
+            {res.sesi && (
+              <p className="text-[13px] leading-4 text-[#d1fae5]">
+                Pertemuan {res.sesi.pertemuan_ke}{terbuka && res.sesi.jam_selesai ? ` · ditutup otomatis pukul ${res.sesi.jam_selesai}` : ''}
+              </p>
+            )}
+          </div>
+        )}
+      </MobileHeader>
+      <div className="hidden lg:block"><PageHead title="Isi Presensi" sub={sub} /></div>
       {notice && <Alert type="ok">{notice}</Alert>}
       {error && <Alert>{error}</Alert>}
 
