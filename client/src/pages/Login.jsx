@@ -14,7 +14,7 @@ export default function Login() {
   const [pending, setPending] = useState(null);
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to={loc.state?.from || '/'} replace />;
+  if (user) return <Navigate to="/" replace />;
 
   async function submit(e) {
     e.preventDefault();

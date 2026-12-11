@@ -19,3 +19,5 @@
   .badge-bad { @apply badge bg-[#fee2e2] text-bad; }
   .badge-off { @apply badge bg-line text-muted; }
 }
+
+

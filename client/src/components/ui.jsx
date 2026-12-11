@@ -48,13 +48,15 @@ export function PasswordInput({ id, value, onChange, autoComplete, required = tr
   );
 }
 
+
 export function PageHead({ title, sub }) {
   return (
-    <div className="mb-6 flex items-start justify-between gap-4">
+    <div className="page-head mb-6 flex items-start justify-between gap-4">
       <div>
         <h1 className="text-[28px] font-bold leading-tight">{title}</h1>
         {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
       </div>
+
       <div className="hidden shrink-0 items-center gap-2 rounded-btn border border-line bg-white px-3.5 py-2.5 text-[13px] font-medium text-muted sm:flex">
         <Icon name="cal" className="text-primary" /> {fmtHariIni()}
       </div>
