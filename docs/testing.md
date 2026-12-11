@@ -14,4 +14,4 @@ Pengujian black-box dilakukan pada lingkungan produksi (https://cekin.erlitaal.m
 | 8 | Aturan Bisnis 1 | Isi presensi 2 kali pada sesi yang sama | Duplikasi presensi ditolak (1 presensi/sesi) | Valid |
 | 9 | Aturan Bisnis 2 | Isi presensi saat sesi tutup atau di luar jam jadwal | Pengisian presensi ditolak | Valid |
 | 10 | Aturan Bisnis 3 | Isi presensi pada kelas yang tidak diikuti | Ditolak karena tidak terdaftar di kelas | Valid |
-| 11 | Rekap & Laporan | Koreksi status, cek persentase, ekspor .xlsx / .csv | Persentase akurat dan file laporan terunduh | Valid |
+| 11 | Rekap & Laporan | Koreksi status, cek persentase, ekspor .csv | Persentase akurat dan file laporan terunduh | Valid |
