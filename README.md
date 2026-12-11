@@ -20,7 +20,7 @@ Aplikasi web pencatatan dan rekapitulasi kehadiran mahasiswa berbasis full-stack
 ## Fitur Wajib & Aturan Bisnis
 
 - **Administrator:** Verifikasi/persetujuan pendaftaran akun dosen, kelola akun pengguna (tambah, aktif/nonaktif, reset password, hapus), dan monitoring/moderasi seluruh kelas.
-- **Dosen:** CRUD mata kuliah dan kelas (kode join acak 6 karakter), pengaturan jadwal kuliah dengan deteksi bentrok ruang/waktu otomatis, pembuatan dan kontrol sesi pertemuan (mode `auto`, `buka`, `tutup`), koreksi status kehadiran, rekap persentase kehadiran, serta ekspor laporan ke format `.xlsx` dan `.csv`.
+- **Dosen:** CRUD mata kuliah dan kelas (kode join acak 6 karakter), pengaturan jadwal kuliah dengan deteksi bentrok ruang/waktu otomatis, pembuatan dan kontrol sesi pertemuan (mode `auto`, `buka`, `tutup`), koreksi status kehadiran, rekap persentase kehadiran, serta ekspor laporan ke format `.csv`.
 - **Mahasiswa:** Registrasi mandiri, bergabung ke kelas via kode join 6 karakter, melihat jadwal kuliah terpadu, mengisi presensi pada sesi aktif, serta memantau riwayat dan rekap persentase kehadiran pribadi.
 - **Aturan Bisnis Tervalidasi:**
   1. Satu presensi per mahasiswa per sesi pertemuan.
