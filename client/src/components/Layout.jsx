@@ -1,10 +1,9 @@
-
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { NAV, ROLE_LABEL } from '../nav.js';
 import Icon from './Icon.jsx';
 import { Lockup } from './Logo.jsx';
-import { Deco, initials } from './ui.jsx';
+import { AvatarUser, Deco } from './ui.jsx';
 
 const TAB_MAHASISWA = [
   { to: '/', short: 'Beranda', icon: 'grid', end: true },
@@ -211,9 +210,11 @@ export default function Layout() {
             className="flex min-w-0 flex-1 items-center gap-2.5"
             aria-label="Buka profil saya"
           >
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-[13px] font-bold text-navy">
-              {initials(user.nama)}
-            </span>
+            <AvatarUser
+              user={user}
+              className="size-9 shrink-0"
+              textClass="text-[13px]"
+            />
 
             <span className="min-w-0 leading-tight">
               <span className="block truncate text-[13px] font-semibold text-white">
